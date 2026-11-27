@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Gentle Tracker — Tracker Airdrop</title>
+<meta name="description" content="Aplikasi pribadi untuk memantau garapan airdrop: saldo poin, deadline, antrean, dan check-in harian.">
+<meta name="theme-color" content="#040E10">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="auroraGrad" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#34C4BB"/><stop offset=".35" stop-color="#57A8DC"/><stop offset=".68" stop-color="#7C93E0"/><stop offset="1" stop-color="#A37FF7"/>
+</linearGradient></defs></svg>
+
+<!-- Layar setup -->
+<section id="setup-screen" class="screen hidden">
+  <div class="card narrow">
+    <img class="mascot-sm" src="assets/mascot.webp?v=5" alt="Maskot Gentle Tracker">
+    <h1>Gentle Tracker</h1>
+    <p class="muted">Aplikasi belum terhubung ke database. Isi <code>SUPABASE_URL</code> dan
+    <code>SUPABASE_ANON_KEY</code> di file <code>config.js</code>, lalu muat ulang halaman ini.</p>
+  </div>
+</section>
+
+<!-- Layar login -->
+<section id="auth-screen" class="screen hidden">
+  <div class="auth-wrap">
+    <img class="mascot-lg" src="assets/mascot.webp?v=5" alt="Maskot Gentle Tracker">
+    <h1 class="brand">Gentle Tracker</h1>
+    <p class="muted center">Semua garapan airdropmu dalam satu aplikasi — saldo poin, deadline, antrean, dan check-in harian.</p>
+    <div class="card auth-card">
+      <h2>Masuk</h2>
+      <p class="muted small">Data hanya bisa diakses akun pemilik.</p>
+      <form id="auth-form">
+        <label>Email
+          <input type="email" id="auth-email" required autocomplete="email" placeholder="email kamu">
+        </label>
+        <label>Kata sandi
+          <input type="password" id="auth-password" required autocomplete="current-password" placeholder="kata sandi">
+        </label>
+        <button type="submit" class="primary big" id="auth-submit">Masuk</button>
+        <p id="auth-error" class="error"></p>
+        <p class="muted small">Belum punya akun? <a href="#" id="auth-toggle">Daftar dulu</a></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Aplikasi utama -->
+<section id="app-screen" class="hidden">
+  <header class="topbar">
+    <img class="topbar-mascot" src="assets/mascot.webp?v=5" alt="">
+    <div class="topbar-title">
+      <b>Gentle Tracker</b>
+      <span class="muted small" id="today-label"></span>
+    </div>
+    <button id="refresh-btn" class="icon-btn" type="button" title="Muat ulang" aria-label="Muat ulang">&#8635;</button>
+    <button id="logout-btn" class="icon-btn" type="button" title="Keluar" aria-label="Keluar">&#9099;</button>
+  </header>
+
+  <main class="main">
+    <!-- BERANDA -->
+    <div id="view-beranda" class="view-panel">
+      <div class="hero-card">
+        <p class="hero-greet" id="greeting-text">Halo!</p>
+        <div class="hero-days" id="hero-days">—</div>
+        <p class="hero-caption" id="greeting-sub">Ringkasan garapanmu hari ini.</p>
+        <div class="hero-sticker" id="hero-sticker"><b id="hero-sticker-num">0</b><span>tugas hari ini</span></div>
+      </div>
+      <div id="summary" class="summary-grid"></div>
+
+      <div class="section-head"><h3>Fokus Hari Ini</h3><span class="muted small" id="fokus-count"></span></div>
+      <div id="fokus-list" class="stack"></div>
+
+      <div class="section-head"><h3>Menu Lainnya</h3></div>
+      <div class="menu-grid">
+        <button class="menu-card" data-goto="checklist" type="button"><span class="menu-emoji">&#9989;</span><span>Check-in Harian</span><span class="muted small" id="menu-checklist-sub"></span></button>
+        <button class="menu-card" data-goto="deadlines" type="button"><span class="menu-emoji">&#9200;</span><span>Semua Deadline</span><span class="muted small" id="menu-deadline-sub"></span></button>
+        <button class="menu-card" data-goto="claims" type="button"><span class="menu-emoji">&#127873;</span><span>Klaim — Cek Dulu</span><span class="muted small" id="menu-claims-sub"></span></button>
+        <button class="menu-card" data-goto="rejected" type="button"><span class="menu-emoji">&#128465;</span><span>Tidak Dikerjakan</span><span class="muted small" id="menu-rejected-sub"></span></button>
+      </div>
+      <p class="muted small center foot-note">Masuk sebagai <span id="user-email"></span></p>
+    </div>
+
+    <!-- ANTREAN -->
+    <div id="view-antrean" class="view-panel hidden">
+      <div class="view-head"><h2>Antrean</h2><p id="antrean-sub">Project menunggumu</p></div>
+      <div class="toolbar"><input type="search" id="antrean-search" placeholder="&#128269; Cari project"></div>
+      <div class="chips" id="antrean-chips">
+        <button type="button" class="chip active" data-af="semua">Semua</button>
+        <button type="button" class="chip" data-af="urgent">Urgent</button>
+        <button type="button" class="chip" data-af="giliranmu">Giliranmu</button>
+        <button type="button" class="chip" data-af="thorfinn">Thorfinn</button>
+      </div>
+      <div id="antrean-list" class="stack"></div>
+      <div class="giant-num" id="antrean-giant" aria-hidden="true"></div>
+    </div>
+
+    <!-- GARAPAN -->
+    <div id="view-garapan" class="view-panel hidden">
+      <div class="view-head"><h2>Garapan</h2><p id="garapan-sub">Project aktif</p></div>
+      <div class="toolbar">
+        <input type="search" id="project-search" placeholder="&#128269; Cari project">
+      </div>
+      <div class="chips" id="garapan-chips">
+        <button type="button" class="chip active" data-gf="">Semua</button>
+        <button type="button" class="chip" data-gf="aktif">Aktif</button>
+        <button type="button" class="chip" data-gf="thorfinn">Thorfinn</button>
+        <button type="button" class="chip" data-gf="giliranmu">Giliranmu</button>
+        <button type="button" class="chip" data-gf="lama">Lama</button>
+        <button type="button" class="chip" data-gf="baru">Baru</button>
+        <button type="button" class="chip" data-gf="parkir">Parkir</button>
+        <button type="button" class="chip" data-gf="selesai">Selesai</button>
+      </div>
+      <div id="garapan-list" class="stack"></div>
+      <div class="giant-num" id="garapan-giant" aria-hidden="true"></div>
+    </div>
+
+    <!-- SELESAI -->
+    <div id="view-selesai" class="view-panel hidden">
+      <div class="view-head"><h2>Selesai</h2><p id="selesai-count">Project selesai</p></div>
+      <div id="selesai-list" class="stack"></div>
+    </div>
+
+    <!-- DEADLINE (sub-view) -->
+    <div id="view-deadlines" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" data-goto="beranda" type="button">&#8592;</button><h3>Semua Deadline</h3></div>
+      <div id="deadline-list" class="stack"></div>
+      <details class="card">
+        <summary>Tambah deadline</summary>
+        <form id="deadline-form" class="grid-form">
+          <label>Judul <input required id="df-title"></label>
+          <label>Tanggal <input type="date" required id="df-date"></label>
+          <label>Jam (label) <input id="df-time" placeholder="cth: 19:00 WIB"></label>
+          <label class="wide">Catatan <input id="df-note"></label>
+          <button type="submit" class="primary">Simpan deadline</button>
+        </form>
+      </details>
+    </div>
+
+    <!-- CHECKLIST (sub-view) -->
+    <div id="view-checklist" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" data-goto="beranda" type="button">&#8592;</button><h3>Check-in Harian</h3></div>
+      <p class="muted" id="checklist-progress"></p>
+      <div id="checklist-list" class="stack"></div>
+    </div>
+
+    <!-- KLAIM (sub-view) -->
+    <div id="view-claims" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" data-goto="beranda" type="button">&#8592;</button><h3>Klaim — Cek Dulu</h3></div>
+      <div id="claim-list" class="stack"></div>
+    </div>
+
+    <!-- DITOLAK (sub-view) -->
+    <div id="view-rejected" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" data-goto="beranda" type="button">&#8592;</button><h3>Tidak Dikerjakan</h3></div>
+      <div class="toolbar">
+        <input type="search" id="rejected-search" placeholder="Cari project yang dibuang...">
+      </div>
+      <div id="rejected-list" class="stack"></div>
+      <details class="card">
+        <summary>Tambah entri ditolak/dibuang</summary>
+        <form id="rejected-form" class="grid-form">
+          <label>Nama <input required id="rf-name"></label>
+          <label class="wide">Alasan <input required id="rf-reason"></label>
+          <button type="submit" class="primary">Simpan</button>
+        </form>
+      </details>
+    </div>
+
+    <!-- DETAIL PROJECT -->
+    <div id="view-detail" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" id="detail-back" type="button">&#8592;</button><h3>Detail Project</h3></div>
+      <div id="detail-body"></div>
+    </div>
+  </main>
+
+  <button id="fab-add" class="fab" type="button" title="Tambah project" aria-label="Tambah project">+</button>
+
+  <nav class="bottom-nav" id="main-tabs">
+    <button data-tab="beranda" class="active" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="url(#auroraGrad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 9.4V20h11.6V9.4"/><path d="M9.8 20v-5.2h4.4V20"/></svg></span><span>Beranda</span></button>
+    <button data-tab="antrean" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="url(#auroraGrad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.6" cy="7" r="1.15" fill="url(#auroraGrad)" stroke="none"/><circle cx="5.6" cy="12" r="1.15" fill="url(#auroraGrad)" stroke="none"/><circle cx="5.6" cy="17" r="1.15" fill="url(#auroraGrad)" stroke="none"/><path d="M9.5 7h9M9.5 12h9M9.5 17h9"/></svg></span><span>Antrean</span><span class="nav-badge hidden" id="badge-antrean"></span></button>
+    <button data-tab="garapan" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="url(#auroraGrad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5h4l2.3-6.2 4.2 11.4 2.3-5.2H21"/></svg></span><span>Garapan</span></button>
+    <button data-tab="selesai" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="url(#auroraGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.8 9.8 18 19.5 6.8"/></svg></span><span>Selesai</span></button>
+  </nav>
+</section>
+
+<!-- Modal tambah/edit project -->
+<div id="project-modal" class="modal hidden">
+  <div class="modal-card">
+    <div class="section-head"><h3 id="pm-title">Tambah Project</h3><button class="icon-btn" id="pm-close" type="button" aria-label="Tutup">&#10005;</button></div>
+    <form id="project-form" class="grid-form">
+      <input type="hidden" id="pf-id">
+      <label>Nama <input required id="pf-name"></label>
+      <label>Kategori
+        <select id="pf-category">
+          <option value="baru">Baru / Antrean</option>
+          <option value="aktif">Aktif</option>
+          <option value="antrean">Antrean</option>
+          <option value="parkir">Parkir</option>
+          <option value="selesai">Selesai</option>
+          <option value="lama">Lama</option>
+        </select>
+      </label>
+      <label>Penanggung jawab
+        <select id="pf-handler">
+          <option value="user">User</option>
+          <option value="thorfinn">Thorfinn</option>
+          <option value="campuran">Campuran</option>
+        </select>
+      </label>
+      <label>Saldo / poin <input id="pf-balance" placeholder="cth: 2.804 XP"></label>
+      <label>Deadline <input type="date" id="pf-deadline"></label>
+      <label class="wide">Link resmi <input type="url" id="pf-link" placeholder="https://..."></label>
+      <label class="wide">Catatan / cara garap <textarea id="pf-note" rows="3"></textarea></label>
+      <label class="wide">Syarat <textarea id="pf-requirements" rows="2"></textarea></label>
+      <button type="submit" class="primary big">Simpan project</button>
+    </form>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
