@@ -311,19 +311,25 @@
       var sb2 = splitBalance(p.balance);
       if (sb2) balHtml = '<div class="balance-big-wrap"><div class="balance-big">' + esc(sb2.num) + "</div>" + (sb2.unit ? '<div class="balance-unit">' + esc(sb2.unit) + "</div>" : "") + "</div>";
     }
-    var head = '<div class="pcard-head"><h3>' + esc(p.name) + "</h3>" +
-      (p.balance && !balHtml ? '<span class="balance-chip">' + esc(p.balance) + "</span>" : "") + "</div>";
     var badges = '<span class="badge">' + esc(catLabel(p.category)) + '</span>' +
       '<span class="badge' + (p.handler === "user" ? " handler-user" : "") + '">' + esc(p.handler === "user" ? "giliranmu" : p.handler) + "</span>" +
       (p.deadline_date ? deadlineBadge(p.deadline_date) : "") +
       (opts.updated && p.updated_at ? '<span class="badge">Update ' + esc(fmtDate(String(p.updated_at).slice(0, 10))) + "</span>" : "") +
       (opts.added && p.created_at ? '<span class="badge">Masuk ' + esc(fmtDate(String(p.created_at).slice(0, 10))) + "</span>" : "");
-    var main = '<div class="pcard-main">' + head +
-      (opts.note && p.note ? '<p class="muted small note-preview">' + esc(previewText(cardNote(p.note), 150)) + "</p>" : "") + badges + "</div>";
+    var noteHtml = (opts.note && p.note) ? '<p class="muted small note-preview">' + esc(previewText(cardNote(p.note), 150)) + "</p>" : "";
     var arrow = (opts.arrow && p.link) ? '<button type="button" class="pcard-arrow" data-link="' + esc(p.link) + '" aria-label="Buka link resmi">&#8599;</button>' : "";
-    return '<div class="pcard" data-open="' + p.id + '"><div class="pcard-flex">' + main + balHtml + arrow + "</div>" +
-      (opts.link && p.link ? '<br><button type="button" class="link-btn" data-link="' + esc(p.link) + '">Buka link resmi &#8599;</button>' : "") +
-      "</div>";
+    var linkBtn = (opts.link && p.link) ? '<button type="button" class="link-btn" data-link="' + esc(p.link) + '">Buka link resmi &#8599;</button>' : "";
+    if (balHtml) {
+      // Garapan: saldo besar tetap di kolom kanan (gaya poster)
+      var head = '<div class="pcard-head"><h3>' + esc(p.name) + "</h3></div>";
+      var main = '<div class="pcard-main">' + head + noteHtml + badges + "</div>";
+      return '<div class="pcard" data-open="' + p.id + '"><div class="pcard-flex">' + main + balHtml + arrow + "</div>" +
+        (linkBtn ? "<br>" + linkBtn : "") + "</div>";
+    }
+    // Kartu standar: judul lebar penuh, chip saldo di baris lencana, panah di baris bawah
+    var chip = p.balance ? '<span class="balance-chip">' + esc(p.balance) + "</span>" : "";
+    var foot = (arrow || linkBtn) ? '<div class="pcard-foot">' + linkBtn + arrow + "</div>" : "";
+    return '<div class="pcard" data-open="' + p.id + '"><h3 class="pcard-title">' + esc(p.name) + '</h3><div class="pcard-badges">' + badges + chip + "</div>" + noteHtml + foot + "</div>";
   }
   function renderBeranda() {
     var h = jakartaNow().getHours();

@@ -1,5 +1,5 @@
 // Gentle Tracker service worker — cache app shell; data terakhir tampil dari localStorage app.
-var CACHE = "gentle-tracker-v30";
+var CACHE = "gentle-tracker-v31";
 var SHELL = [
   "./",
   "./index.html",
