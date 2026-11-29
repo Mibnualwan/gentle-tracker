@@ -284,6 +284,12 @@
     }).join("");
   }
   // Pratinjau catatan di kartu: potong ±150 huruf lalu akhiri "...." — teks lengkapnya di detail
+  function cardNote(note) {
+    var t = String(note || "");
+    t = t.replace(/^\s*ANTREAN (USER|THORFINN)\s*[\u2014\u2013-]\s*/i, "");
+    t = t.replace(/^\s*sweep\s*#?\d+\s*[:\uFF1A]\s*/i, "");
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
   function previewText(text, max) {
     var t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
     if (t.length <= max) return t;
@@ -313,7 +319,7 @@
       (opts.updated && p.updated_at ? '<span class="badge">Update ' + esc(fmtDate(String(p.updated_at).slice(0, 10))) + "</span>" : "") +
       (opts.added && p.created_at ? '<span class="badge">Masuk ' + esc(fmtDate(String(p.created_at).slice(0, 10))) + "</span>" : "");
     var main = '<div class="pcard-main">' + head +
-      (opts.note && p.note ? '<p class="muted small note-preview">' + esc(previewText(p.note, 150)) + "</p>" : "") + badges + "</div>";
+      (opts.note && p.note ? '<p class="muted small note-preview">' + esc(previewText(cardNote(p.note), 150)) + "</p>" : "") + badges + "</div>";
     var arrow = (opts.arrow && p.link) ? '<button type="button" class="pcard-arrow" data-link="' + esc(p.link) + '" aria-label="Buka link resmi">&#8599;</button>' : "";
     return '<div class="pcard" data-open="' + p.id + '"><div class="pcard-flex">' + main + balHtml + arrow + "</div>" +
       (opts.link && p.link ? '<br><button type="button" class="link-btn" data-link="' + esc(p.link) + '">Buka link resmi &#8599;</button>' : "") +

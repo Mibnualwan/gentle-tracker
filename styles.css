@@ -129,12 +129,12 @@ code{background:var(--surface2);padding:1px 6px;border-radius:6px;overflow-wrap:
 /* ---------- Project cards ---------- */
 .pcard{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:14px;box-shadow:var(--shadow);cursor:pointer;max-width:100%;position:relative;z-index:1}
 .pcard:active{transform:scale(.99)}
-.pcard-flex{display:flex;gap:10px;align-items:center}
+.pcard-flex{display:flex;gap:10px;align-items:flex-start}
 .pcard-main{flex:1;min-width:0}
 .pcard-head{display:flex;align-items:flex-start;gap:8px}
 .pcard-head h3{font-size:.99rem;flex:1;margin:0;line-height:1.3;min-width:0;overflow-wrap:anywhere}
 .pcard p{margin:6px 0 0;overflow-wrap:anywhere}
-.note-preview{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
+.note-preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;border-left:2px solid rgba(140,220,200,.4);padding-left:9px;margin:8px 0 2px}
 .balance-chip{font-weight:700;color:#A5F3FC;background:linear-gradient(120deg, rgba(88,238,201,.16), rgba(152,115,248,.18));border-radius:999px;padding:3px 10px;font-size:.78rem;max-width:55%;text-align:right;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .balance-big-wrap{flex:none;text-align:right;max-width:47%}
 .balance-big{font-family:var(--font-display);font-weight:400;font-size:1.85rem;line-height:1.02;color:var(--teal);overflow-wrap:anywhere}
@@ -197,7 +197,7 @@ details.card summary{cursor:pointer;font-weight:600}
 
 /* ---------- Bottom nav: pil melayang seperti poster ---------- */
 .bottom-nav{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;height:var(--nav-h);display:flex;max-width:740px;margin:0 auto;
-  background:rgba(8,12,22,.88);border:1px solid rgba(160,190,255,.22);border-radius:999px;padding:7px;
+  background:rgba(8,12,22,.88);border:1px solid var(--border);border-radius:999px;padding:7px;
   backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 12px 34px rgba(0,0,0,.55)}
 .bottom-nav button{flex:1;border:none;background:transparent;border-radius:999px;display:flex;align-items:center;justify-content:center;
   color:var(--muted);position:relative;min-height:0;padding:0;min-width:0}
