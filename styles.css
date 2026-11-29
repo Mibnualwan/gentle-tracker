@@ -215,3 +215,28 @@ details.card summary{cursor:pointer;font-weight:600}
 
 /* Lencana Netlify: tepat di bawah tombol + (rata kanan yang sama), berjarak, tidak menutupi tombol + maupun pil navigasi */
 #nl-badge-frame { display: none !important; }
+
+/* ---------- Layar loading (tema malam poster) ---------- */
+.splash { position: fixed; inset: 0; z-index: 200; background: #040E10; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: opacity .45s ease; }
+.splash.done { opacity: 0; pointer-events: none; }
+.splash-inner { position: relative; z-index: 2; text-align: center; padding: 24px; }
+.splash-card { width: min(58vw, 240px); margin: 0 auto; border-radius: 26px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(107,212,211,.25), 0 0 44px rgba(31,84,76,.55); animation: splashRock 3.8s ease-in-out infinite; transform-origin: 50% 85%; }
+.splash-card img { display: block; width: 100%; height: auto; }
+@keyframes splashRock { 0%, 100% { transform: rotate(-1.6deg) translateY(0); } 50% { transform: rotate(1.6deg) translateY(-7px); } }
+.splash-title { font-family: "Anton", sans-serif; font-size: 30px; letter-spacing: .14em; color: #F4F7FA; margin: 22px 0 0; text-transform: uppercase; }
+.splash-sub { color: #96ABA6; font-weight: 600; font-size: 13.5px; margin: 6px 0 0; letter-spacing: .04em; }
+.splash-bar { width: 168px; height: 5px; margin: 22px auto 0; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+.splash-bar span { display: block; height: 100%; width: 42%; border-radius: 99px; background: linear-gradient(90deg, #34C4BB, #57A8DC, #7C93E0, #A37FF7); animation: splashBar 1.25s ease-in-out infinite; }
+@keyframes splashBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(410%); } }
+.splash-loading { margin: 12px 0 0; color: #96ABA6; font-size: 12.5px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+.splash-loading i { font-style: normal; animation: splashDot 1.2s infinite; }
+.splash-loading i:nth-of-type(2) { animation-delay: .18s; }
+.splash-loading i:nth-of-type(3) { animation-delay: .36s; }
+@keyframes splashDot { 0%, 60%, 100% { opacity: .2; } 30% { opacity: 1; } }
+.splash-wave { position: absolute; left: 0; bottom: -6px; width: 200%; height: 92px; z-index: 1; }
+.splash-wave path { fill: rgba(52, 196, 187, .16); }
+.wave-back { animation: splashWave 9s linear infinite; }
+.wave-front { bottom: -14px; animation: splashWaveR 13s linear infinite; }
+.wave-front path { fill: rgba(163, 127, 247, .13); }
+@keyframes splashWave { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes splashWaveR { from { transform: translateX(-50%); } to { transform: translateX(0); } }

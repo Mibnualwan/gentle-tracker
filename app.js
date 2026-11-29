@@ -32,8 +32,20 @@
     } catch (e) { return dateStr; }
   }
 
+  var splashShownAt = Date.now();
+  function hideSplash() {
+    var s = $("splash");
+    if (!s || s.classList.contains("done")) return;
+    var wait = Math.max(0, 1000 - (Date.now() - splashShownAt));
+    setTimeout(function () {
+      s.classList.add("done");
+      setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 550);
+    }, wait);
+  }
+
   if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
     $("setup-screen").classList.remove("hidden");
+    hideSplash();
     return;
   }
   var sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
@@ -81,8 +93,8 @@
   }
 
   // ---------- AUTH ----------
-  function showAuth() { $("auth-screen").classList.remove("hidden"); $("app-screen").classList.add("hidden"); }
-  function showApp() { $("auth-screen").classList.add("hidden"); $("app-screen").classList.remove("hidden"); }
+  function showAuth() { $("auth-screen").classList.remove("hidden"); $("app-screen").classList.add("hidden"); hideSplash(); }
+  function showApp() { $("auth-screen").classList.add("hidden"); $("app-screen").classList.remove("hidden"); hideSplash(); }
   $("auth-toggle").addEventListener("click", function (e) {
     e.preventDefault();
     state.signup = !state.signup;

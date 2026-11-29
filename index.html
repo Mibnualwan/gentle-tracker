@@ -21,6 +21,21 @@
 <stop offset="0" stop-color="#34C4BB"/><stop offset=".35" stop-color="#57A8DC"/><stop offset=".68" stop-color="#7C93E0"/><stop offset="1" stop-color="#A37FF7"/>
 </linearGradient></defs></svg>
 
+
+<!-- Layar loading (tema malam poster) -->
+<div id="splash" class="splash">
+  <div class="splash-inner">
+    <div class="splash-card"><img src="assets/loading-night.webp" alt="Thorfinn berlayar di malam hari"></div>
+    <h1 class="splash-title">Gentle Tracker</h1>
+    <p class="splash-sub">Tracker Airdrop Pribadi</p>
+    <div class="splash-bar"><span></span></div>
+    <p class="splash-loading">Memuat<i>.</i><i>.</i><i>.</i></p>
+  </div>
+  <svg class="splash-wave wave-back" viewBox="0 0 2880 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 55 Q 180 5 360 55 T 720 55 T 1080 55 T 1440 55 T 1800 55 T 2160 55 T 2520 55 T 2880 55 V110 H0 Z"/></svg>
+  <svg class="splash-wave wave-front" viewBox="0 0 2880 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 65 Q 180 15 360 65 T 720 65 T 1080 65 T 1440 65 T 1800 65 T 2160 65 T 2520 65 T 2880 65 V110 H0 Z"/></svg>
+</div>
+<script>setTimeout(function(){var s=document.getElementById("splash");if(s&&!s.classList.contains("done")){s.classList.add("done");setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},600);}},8000);</script>
+
 <!-- Layar setup -->
 <section id="setup-screen" class="screen hidden">
   <div class="card narrow">
