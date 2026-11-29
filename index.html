@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Gentle Tracker — Tracker Airdrop</title>
+<meta name="description" content="Aplikasi pribadi untuk memantau garapan airdrop: saldo poin, deadline, antrean, dan check-in harian.">
+<meta name="theme-color" content="#FFF8F1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+
+<!-- Layar loading / splash: Thorfinn berlayar -->
+<div id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <div class="splash-medal"><img src="assets/splash-ship.webp" alt=""></div>
+    <div class="splash-sea"><svg viewBox="0 0 472 26" preserveAspectRatio="none" aria-hidden="true"><path class="sw-a" d="M0 13 Q 14.75 5, 29.5 13 T 59 13 T 88.5 13 T 118 13 T 147.5 13 T 177 13 T 206.5 13 T 236 13 T 265.5 13 T 295 13 T 324.5 13 T 354 13 T 383.5 13 T 413 13 T 442.5 13 T 472 13 V26 H0 Z"/><path class="sw-b" d="M0 18 Q 14.75 10, 29.5 18 T 59 18 T 88.5 18 T 118 18 T 147.5 18 T 177 18 T 206.5 18 T 236 18 T 265.5 18 T 295 18 T 324.5 18 T 354 18 T 383.5 18 T 413 18 T 442.5 18 T 472 18 V26 H0 Z"/></svg></div>
+    <h1 class="splash-title">Gentle Tracker</h1>
+    <p class="splash-sub">Tracker Airdrop Pribadi</p>
+    <div class="splash-dots"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<!-- Layar setup -->
+<section id="setup-screen" class="screen hidden">
+  <div class="card narrow">
+    <img class="mascot-sm" src="assets/mascot.webp" alt="Maskot Gentle Tracker">
+    <h1>Gentle Tracker</h1>
+    <p class="muted">Aplikasi belum terhubung ke database. Isi <code>SUPABASE_URL</code> dan
+    <code>SUPABASE_ANON_KEY</code> di file <code>config.js</code>, lalu muat ulang halaman ini.</p>
+  </div>
+</section>
+
+<!-- Layar login -->
+<section id="auth-screen" class="screen hidden">
+  <div class="auth-wrap">
+    <img class="auth-face" src="assets/icon-512.png" alt="Thorfinn">
+    <h1 class="auth-title">Siap Fokus Berburu?</h1>
+    <p class="auth-sub">Semua garapan airdropmu dalam satu aplikasi — saldo poin, deadline, antrean, dan check-in harian.</p>
+    <form id="auth-form" class="auth-form">
+      <label class="auth-field"><span>Email</span>
+        <input type="email" id="auth-email" required autocomplete="email" placeholder="email kamu">
+      </label>
+      <label class="auth-field"><span>Kata sandi</span>
+        <input type="password" id="auth-password" required autocomplete="current-password" placeholder="kata sandi">
+      </label>
+      <button type="submit" class="auth-submit" id="auth-submit">Ayo Masuk!</button>
+      <p id="auth-error" class="error"></p>
+      <p class="auth-note">Data hanya bisa diakses akun pemilik. <a href="#" id="auth-toggle">Daftar dulu</a></p>
+    </form>
+  </div>
+</section>
+
+<!-- Aplikasi utama -->
+<section id="app-screen" class="hidden">
+
+  <!-- Drawer / menu garis tiga -->
+  <div id="drawer-overlay" class="drawer-overlay hidden"></div>
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <img class="drawer-ava" src="assets/icon-192.png" alt="Foto profil Thorfinn">
+      <div class="drawer-id"><b>gentle criminal</b><span id="drawer-email">—</span></div>
+      <button id="drawer-close" class="drawer-x" type="button" aria-label="Tutup menu">&#10005;</button>
+    </div>
+    <nav class="drawer-menu">
+      <button class="drawer-item" type="button" data-goto="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 11.2C3.9 10.2 3.1 8.2 3.5 6c1.7.6 2.9 2 3.3 3.9"/><path d="M18.5 11.2c1.6-1 2.4-3 2-5.2-1.7.6-2.9 2-3.3 3.9"/><path d="M5 16a7 7 0 0 1 14 0"/><path d="M4.5 16h15"/><path d="M12 9.2V16"/></svg><span>Profil</span></button>
+      <button class="drawer-item" type="button" data-goto="pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8M3.6 12h16.8M6.1 6.1l11.8 11.8M17.9 6.1 6.1 17.9"/></svg><span>Pengaturan</span></button>
+      <button class="drawer-item" type="button" data-goto="deadlines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-4.6a6 6 0 1 1 12 0V16l1.4 3.2H4.6z"/><path d="M10 21a2.1 2.1 0 0 0 4 0"/></svg><span>Notifikasi</span><span class="bell-badge drawer-badge hidden">0</span></button>
+      <button class="drawer-item" type="button" data-goto="pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v4.6"/><circle cx="12" cy="7.9" r="0.7" fill="currentColor" stroke="none"/></svg><span>Tentang</span></button>
+    </nav>
+    <div class="drawer-foot">
+      <button class="drawer-item danger" type="button" data-act-logout><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 20H6.8A1.3 1.3 0 0 1 5.5 18.7V5.3A1.3 1.3 0 0 1 6.8 4h6.7"/><path d="M10.5 12H21"/><path d="M17.4 8.2 21 12l-3.6 3.8"/></svg><span>Sign Out</span></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- BERANDA -->
+    <div id="view-beranda" class="view-panel">
+      <div class="hero-band">
+        <div class="hcluster">
+          <button class="hbtn js-drawer-open" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="7" r="1.15" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="5" cy="17" r="1.15" fill="currentColor" stroke="none"/><path d="M9.5 7H20M9.5 12H20M9.5 17H20"/></svg></button>
+          <button class="hbtn" type="button" data-goto="deadlines" aria-label="Notifikasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.2h11"/><path d="M14 10.2v2.4a2.4 2.4 0 0 0 4.8 0v-2.4"/><path d="M8.5 10.2V7.4M5.7 7.4h5.6"/><path d="M16.4 16.8c.8 1 .8 1.9 0 2.4-.8-.5-.8-1.4 0-2.4z"/></svg><span class="bell-badge hidden">0</span></button><button class="hbtn" type="button" data-goto="pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12.2c.3-1.9 3.1-2.1 3.9-.4.9 1.9-.9 3.8-3 3.6-2.7-.3-4.3-3-3.5-5.6.9-3.1 4.6-4.7 7.5-3.5 3.5 1.5 5 5.6 3.6 9.1"/></svg></button>
+          <button class="hbtn" type="button" data-act-refresh aria-label="Muat ulang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 0 1-12.9 5.1M4.5 12a7.5 7.5 0 0 1 12.9-5.1"/><path d="M17.9 3.2v3.9h-3.9M6.1 20.8v-3.9h3.9"/></svg></button>
+        </div>
+        <div class="hero-main">
+          <div class="hero-text">
+            <p class="hero-greet" id="greeting-text">Halo!</p>
+            <p class="hero-date" id="today-label"></p>
+            <p class="hero-tag">Siap pantau airdrop hari ini?</p>
+          </div>
+          <img class="hero-pose" src="assets/pose-ship-cut.webp" alt="Thorfinn di kapal longship">
+        <div class="knot-strip"></div>
+        </div>
+      </div>
+
+      <div id="summary" class="summary-grid"></div>
+
+      <div class="count-card">
+        <div class="count-text">
+          <span class="count-label">Countdown Airdrop</span>
+          <div class="hero-days" id="hero-days">—</div>
+          <p class="hero-caption" id="greeting-sub">Ringkasan garapanmu hari ini.</p>
+        </div>
+        <svg class="count-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="11" width="26" height="26" rx="5"/><rect x="11" y="11" width="26" height="26" rx="5" transform="rotate(45 24 24)"/><svg x="14.5" y="14.5" width="19" height="19" viewBox="0 0 24 24"><path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8.2 3.5c0 5 3.8 6 3.8 8.5s-3.8 3-3.8 8.5"/><path d="M15.8 3.5c0 5-3.8 6-3.8 8.5s3.8 3 3.8 8.5"/></svg></svg>
+      </div>
+
+      <div class="section-head"><h3>Fokus Hari Ini</h3><div class="hero-sticker hidden" id="hero-sticker"><b id="hero-sticker-num">0</b><span>tugas hari ini</span></div><span class="muted small" id="fokus-count"></span></div>
+      <div id="fokus-list" class="focus-list"></div>
+
+      <div class="section-head"><h3>Menu Lainnya</h3></div>
+      <div class="menu-grid">
+        <button class="menu-card" data-goto="checklist" type="button"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5a5.5 5.5 0 0 1 11 0"/><path d="M12 6.5V4.8M5.2 9.2 4 8M18.8 9.2 20 8"/><path d="M3 20.2c2.5-1.3 5-1.3 7.5 0s5 1.3 7.5 0"/></svg></span><span>Check-in Harian</span><span class="muted small" id="menu-checklist-sub"></span></button>
+        <button class="menu-card" data-goto="deadlines" type="button"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21.5v-17"/><path d="M6 5.2 18.5 8.2 6 11.2z"/></svg></span><span>Semua Deadline</span><span class="muted small" id="menu-deadline-sub"></span></button>
+        <button class="menu-card" data-goto="claims" type="button"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="8.5" rx="1.6"/><path d="M4 10.5a8 5.2 0 0 1 16 0"/><circle cx="12" cy="14.8" r="1.6"/></svg></span><span>Klaim — Cek Dulu</span><span class="muted small" id="menu-claims-sub"></span></button>
+        <button class="menu-card" data-goto="rejected" type="button"><span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M6.2 6.2l11.6 11.6"/></svg></span><span>Tidak Dikerjakan</span><span class="muted small" id="menu-rejected-sub"></span></button>
+      </div>
+    </div>
+
+    <!-- ANTREAN -->
+    <div id="view-antrean" class="view-panel hidden">
+      <div class="view-top">
+        <div class="hcluster plain">
+          <button class="hbtn js-drawer-open" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="7" r="1.15" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="5" cy="17" r="1.15" fill="currentColor" stroke="none"/><path d="M9.5 7H20M9.5 12H20M9.5 17H20"/></svg></button>
+          <button class="hbtn" type="button" data-goto="deadlines" aria-label="Notifikasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.2h11"/><path d="M14 10.2v2.4a2.4 2.4 0 0 0 4.8 0v-2.4"/><path d="M8.5 10.2V7.4M5.7 7.4h5.6"/><path d="M16.4 16.8c.8 1 .8 1.9 0 2.4-.8-.5-.8-1.4 0-2.4z"/></svg><span class="bell-badge hidden">0</span></button><button class="hbtn" type="button" data-goto="pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12.2c.3-1.9 3.1-2.1 3.9-.4.9 1.9-.9 3.8-3 3.6-2.7-.3-4.3-3-3.5-5.6.9-3.1 4.6-4.7 7.5-3.5 3.5 1.5 5 5.6 3.6 9.1"/></svg></button>
+          <button class="hbtn" type="button" data-act-refresh aria-label="Muat ulang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 0 1-12.9 5.1M4.5 12a7.5 7.5 0 0 1 12.9-5.1"/><path d="M17.9 3.2v3.9h-3.9M6.1 20.8v-3.9h3.9"/></svg></button>
+        </div>
+      </div>
+      <div class="view-head"><h2>Antrean</h2><p id="antrean-sub">Project menunggumu</p><button class="btn-add-antrean" id="btn-add-antrean" type="button">+ Tambah project</button></div>
+      <div class="toolbar"><input type="search" id="antrean-search" placeholder="&#128269; Cari project"></div>
+      <div class="chips" id="antrean-chips">
+        <button type="button" class="chip active" data-af="semua">Semua</button>
+        <button type="button" class="chip" data-af="urgent">Urgent</button>
+        <button type="button" class="chip" data-af="giliranmu">Giliranmu</button>
+        <button type="button" class="chip" data-af="thorfinn">Thorfinn</button>
+      </div>
+      <button class="claim-promo" type="button" data-goto="claims">
+        <img src="assets/pose-treasure-cut.webp" alt="Thorfinn mengangkat peti harta">
+        <span class="claim-promo-text"><b>Klaim — Cek Dulu</b><span>Lihat daftar klaim yang perlu dicek sebelum tenggatnya lewat.</span></span>
+        <span class="claim-promo-arrow">&#8599;</span>
+      </button>
+      <div id="antrean-list" class="stack"></div>
+
+      <div class="giant-num" id="antrean-giant" aria-hidden="true"></div>
+    </div>
+
+    <!-- GARAPAN -->
+    <div id="view-garapan" class="view-panel hidden">
+      <div class="view-top">
+        <div class="hcluster plain">
+          <button class="hbtn js-drawer-open" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="7" r="1.15" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="5" cy="17" r="1.15" fill="currentColor" stroke="none"/><path d="M9.5 7H20M9.5 12H20M9.5 17H20"/></svg></button>
+          <button class="hbtn" type="button" data-goto="deadlines" aria-label="Notifikasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.2h11"/><path d="M14 10.2v2.4a2.4 2.4 0 0 0 4.8 0v-2.4"/><path d="M8.5 10.2V7.4M5.7 7.4h5.6"/><path d="M16.4 16.8c.8 1 .8 1.9 0 2.4-.8-.5-.8-1.4 0-2.4z"/></svg><span class="bell-badge hidden">0</span></button><button class="hbtn" type="button" data-goto="pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12.2c.3-1.9 3.1-2.1 3.9-.4.9 1.9-.9 3.8-3 3.6-2.7-.3-4.3-3-3.5-5.6.9-3.1 4.6-4.7 7.5-3.5 3.5 1.5 5 5.6 3.6 9.1"/></svg></button>
+          <button class="hbtn" type="button" data-act-refresh aria-label="Muat ulang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 0 1-12.9 5.1M4.5 12a7.5 7.5 0 0 1 12.9-5.1"/><path d="M17.9 3.2v3.9h-3.9M6.1 20.8v-3.9h3.9"/></svg></button>
+        </div>
+      </div>
+      <div class="view-head with-pose"><div><h2>Garapan</h2><p id="garapan-sub">Project aktif</p></div><img class="head-pose" src="assets/pose-shield-cut.webp" alt="Thorfinn bersandar di perisai"></div>
+      <div class="toolbar">
+        <input type="search" id="project-search" placeholder="&#128269; Cari project">
+      </div>
+      <div class="chips" id="garapan-chips">
+        <button type="button" class="chip active" data-gf="">Semua</button>
+        <button type="button" class="chip" data-gf="aktif">Aktif</button>
+        <button type="button" class="chip" data-gf="thorfinn">Thorfinn</button>
+        <button type="button" class="chip" data-gf="giliranmu">Giliranmu</button>
+        <button type="button" class="chip" data-gf="lama">Lama</button>
+        <button type="button" class="chip" data-gf="baru">Baru</button>
+        <button type="button" class="chip" data-gf="parkir">Parkir</button>
+        <button type="button" class="chip" data-gf="selesai">Selesai</button>
+      </div>
+      <div id="garapan-list" class="stack"></div>
+      <div class="giant-num" id="garapan-giant" aria-hidden="true"></div>
+    </div>
+
+    <!-- SELESAI -->
+    <div id="view-selesai" class="view-panel hidden">
+      <div class="view-top">
+        <div class="hcluster plain">
+          <button class="hbtn js-drawer-open" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="7" r="1.15" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="5" cy="17" r="1.15" fill="currentColor" stroke="none"/><path d="M9.5 7H20M9.5 12H20M9.5 17H20"/></svg></button>
+          <button class="hbtn" type="button" data-goto="deadlines" aria-label="Notifikasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.2h11"/><path d="M14 10.2v2.4a2.4 2.4 0 0 0 4.8 0v-2.4"/><path d="M8.5 10.2V7.4M5.7 7.4h5.6"/><path d="M16.4 16.8c.8 1 .8 1.9 0 2.4-.8-.5-.8-1.4 0-2.4z"/></svg><span class="bell-badge hidden">0</span></button><button class="hbtn" type="button" data-goto="pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12.2c.3-1.9 3.1-2.1 3.9-.4.9 1.9-.9 3.8-3 3.6-2.7-.3-4.3-3-3.5-5.6.9-3.1 4.6-4.7 7.5-3.5 3.5 1.5 5 5.6 3.6 9.1"/></svg></button>
+          <button class="hbtn" type="button" data-act-refresh aria-label="Muat ulang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 0 1-12.9 5.1M4.5 12a7.5 7.5 0 0 1 12.9-5.1"/><path d="M17.9 3.2v3.9h-3.9M6.1 20.8v-3.9h3.9"/></svg></button>
+        </div>
+      </div>
+      <div class="panen-card">
+        <img src="assets/pose-treasure-cut.webp" alt="Thorfinn mengangkat peti harta">
+        <div><h2>Selesai</h2><p id="selesai-count">Project selesai</p><span class="panen-tag">Panen yang sudah selesai</span></div>
+      </div>
+      <div id="selesai-list" class="stack"></div>
+    </div>
+
+    <!-- PROFIL -->
+    <div id="view-profil" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" data-goto="beranda" type="button">&#8592;</button><h3>Profil</h3></div>
+      <div class="profil-card">
+        <img class="profil-ava" src="assets/icon-512.png" alt="Foto profil Thorfinn">
+        <h2 class="profil-name">gentle criminal</h2>
+        <p class="muted small">Masuk sebagai <span id="user-email"></span></p>
+        <span class="panen-tag">Pemburu airdrop &middot; Kapten kapal Gentle Tracker</span>
+      </div>
+      <div class="profil-stats">
+        <div class="summary-box"><b id="pstat-garapan">0</b><span>Garapan aktif</span></div>
+        <div class="summary-box"><b id="pstat-antrean">0</b><span>Di antreanmu</span></div>
+        <div class="summary-box"><b id="pstat-selesai">0</b><span>Sudah selesai</span></div>
+        <div class="summary-box"><b id="pstat-total">0</b><span>Total project</span></div>
+      </div>
+      <div class="stack">
+        <button class="setting-row" type="button" data-goto="pengaturan"><span>Pengaturan aplikasi</span><span class="setting-arrow">&#8594;</span></button>
+        <button class="setting-row danger" type="button" data-act-logout><span>Sign Out</span><span class="setting-arrow">&#8594;</span></button>
+      </div>
+    </div>
+
+    <!-- PENGATURAN -->
+    <div id="view-pengaturan" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" data-goto="beranda" type="button">&#8592;</button><h3>Pengaturan</h3></div>
+      <div class="stack">
+        <button class="setting-row" type="button" data-act-refresh><span><b>Muat ulang data</b><span class="muted small block">Ambil data terbaru dari server sekarang.</span></span><span class="setting-arrow">&#8594;</span></button>
+        <button class="setting-row" type="button" id="btn-clear-cache"><span><b>Bersihkan cache aplikasi</b><span class="muted small block">Paksa aplikasi memuat ulang semua file — berguna setelah ada pembaruan tampilan.</span></span><span class="setting-arrow">&#8594;</span></button>
+        <button class="setting-row danger" type="button" data-act-logout><span>Sign Out</span><span class="setting-arrow">&#8594;</span></button>
+      </div>
+      <div class="card about-card">
+        <img class="mascot-sm" src="assets/mascot.webp" alt="Maskot Gentle Tracker">
+        <h3>Tentang Gentle Tracker</h3>
+        <p class="muted small">Tracker airdrop pribadi gentle criminal — memantau saldo poin, deadline, antrean, klaim, dan check-in harian dalam satu kapal.</p>
+        <p class="muted small">Versi tampilan: Viking Pastel v21 &middot; Data: Supabase &middot; Hosting: GitHub Pages</p>
+      </div>
+    </div>
+
+    <!-- DEADLINE (sub-view) -->
+    <div id="view-deadlines" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" data-goto="beranda" type="button">&#8592;</button><h3>Semua Deadline</h3></div>
+      <div id="deadline-list" class="stack"></div>
+      <details class="card">
+        <summary>Tambah deadline</summary>
+        <form id="deadline-form" class="grid-form">
+          <label>Judul <input required id="df-title"></label>
+          <label>Tanggal <input type="date" required id="df-date"></label>
+          <label>Jam (label) <input id="df-time" placeholder="cth: 19:00 WIB"></label>
+          <label class="wide">Catatan <input id="df-note"></label>
+          <button type="submit" class="primary">Simpan deadline</button>
+        </form>
+      </details>
+    </div>
+
+    <!-- CHECKLIST (sub-view) -->
+    <div id="view-checklist" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" data-goto="beranda" type="button">&#8592;</button><h3>Check-in Harian</h3></div>
+      <p class="muted" id="checklist-progress"></p>
+      <div id="checklist-list" class="stack"></div>
+    </div>
+
+    <!-- KLAIM (sub-view) -->
+    <div id="view-claims" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" data-goto="beranda" type="button">&#8592;</button><h3>Klaim — Cek Dulu</h3></div>
+      <div id="claim-list" class="stack"></div>
+    </div>
+
+    <!-- DITOLAK (sub-view) -->
+    <div id="view-rejected" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" data-goto="beranda" type="button">&#8592;</button><h3>Tidak Dikerjakan</h3></div>
+      <div class="toolbar">
+        <input type="search" id="rejected-search" placeholder="Cari project yang dibuang...">
+      </div>
+      <div id="rejected-list" class="stack"></div>
+      <details class="card">
+        <summary>Tambah entri ditolak/dibuang</summary>
+        <form id="rejected-form" class="grid-form">
+          <label>Nama <input required id="rf-name"></label>
+          <label class="wide">Alasan <input required id="rf-reason"></label>
+          <button type="submit" class="primary">Simpan</button>
+        </form>
+      </details>
+    </div>
+
+    <!-- DETAIL PROJECT -->
+    <div id="view-detail" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" id="detail-back" type="button">&#8592;</button><h3>Detail Project</h3></div>
+      <div id="detail-body"></div>
+    </div>
+  </main>
+
+
+</section>
+
+<!-- Modal tambah/edit project -->
+<div id="project-modal" class="modal hidden">
+  <div class="modal-card">
+    <div class="section-head"><h3 id="pm-title">Tambah Project</h3><button class="icon-btn" id="pm-close" type="button" aria-label="Tutup">&#10005;</button></div>
+    <form id="project-form" class="grid-form">
+      <input type="hidden" id="pf-id">
+      <label>Nama <input required id="pf-name"></label>
+      <label>Kategori
+        <select id="pf-category">
+          <option value="baru">Baru / Antrean</option>
+          <option value="aktif">Aktif</option>
+          <option value="antrean">Antrean</option>
+          <option value="parkir">Parkir</option>
+          <option value="selesai">Selesai</option>
+          <option value="lama">Lama</option>
+        </select>
+      </label>
+      <label>Penanggung jawab
+        <select id="pf-handler">
+          <option value="user">User</option>
+          <option value="thorfinn">Thorfinn</option>
+          <option value="campuran">Campuran</option>
+        </select>
+      </label>
+      <label>Saldo / poin <input id="pf-balance" placeholder="cth: 2.804 XP"></label>
+      <label>Deadline <input type="date" id="pf-deadline"></label>
+      <label class="wide">Link resmi <input type="url" id="pf-link" placeholder="https://..."></label>
+      <label class="wide">Catatan / cara garap <textarea id="pf-note" rows="3"></textarea></label>
+      <label class="wide">Syarat <textarea id="pf-requirements" rows="2"></textarea></label>
+      <button type="submit" class="primary big">Simpan project</button>
+    </form>
+  </div>
+</div>
+
+  <button id="fab-add" class="fab" type="button" title="Tambah project" aria-label="Tambah project">+</button>
+
+  <nav class="bottom-nav" id="main-tabs">
+    <button data-tab="beranda" class="active" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4.2 20.5 11"/><path d="M5.8 9.3v9.9h12.4V9.3"/><path d="M10 19.2v-4.4h4v4.4"/></svg></span><span>Beranda</span></button>
+    <button data-tab="antrean" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.4" cy="12" r="3.9"/><circle cx="17.6" cy="12" r="3.9"/><circle cx="12" cy="12" r="3.9"/><circle cx="12" cy="12" r="0.8" fill="currentColor" stroke="none"/></svg></span><span>Antrean</span><span class="nav-badge hidden" id="badge-antrean"></span></button>
+    <button data-tab="garapan" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 14.6c.9 3 4.1 5 8.2 5s7.3-2 8.2-5l-2.3 1.1H6.1z"/><path d="M12 15.5V5"/><path d="M12 5.2 16.8 11H12z"/><path d="M3.8 14.6C2.5 14 1.9 12.6 2.3 11M20.2 14.6c1.3-.6 1.9-2 1.5-3.6"/></svg></span><span>Garapan</span></button>
+    <button data-tab="selesai" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 18.8 5.7v5.4c0 4.5-2.9 7.6-6.8 9.7-3.9-2.1-6.8-5.2-6.8-9.7V5.7z"/><path d="M9.1 11.7l2.1 2.1 4-4.1"/></svg></span><span>Selesai</span></button>
+  </nav>
+<script src="app.js"></script>
+
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
