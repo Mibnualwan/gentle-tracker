@@ -377,7 +377,7 @@
         '</div><div class="day-box' + (f.n < 0 ? " late" : "") + '"><b>' + dayNum + "</b><span>" + dayLbl + "</span></div></div>";
     }).join("") || emptyState("Tidak ada tugas mendesak hari ini.");
     var doneCount = state.items.filter(function (i) { return state.checks[i.id]; }).length;
-    var ICO_HOUR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8 3.5c0 5.2 8 5.2 8 0M8 20.5c0-5.2 8-5.2 8 0"/></svg>';
+    var ICO_HOUR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8.2 3.5c0 5 3.8 6 3.8 8.5s-3.8 3-3.8 8.5"/><path d="M15.8 3.5c0 5-3.8 6-3.8 8.5s3.8 3 3.8 8.5"/></svg>';
     var ICO_SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 18.8 5.7v5.4c0 4.5-2.9 7.6-6.8 9.7-3.9-2.1-6.8-5.2-6.8-9.7V5.7z"/><path d="M9.1 11.7l2.1 2.1 4-4.1"/></svg>';
     var ICO_SHIELDS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.4" cy="12" r="3.9"/><circle cx="17.6" cy="12" r="3.9"/><circle cx="12" cy="12" r="3.9"/></svg>';
     $("summary").innerHTML =

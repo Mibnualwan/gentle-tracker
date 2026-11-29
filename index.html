@@ -2,15 +2,13 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Gentle Tracker — Tracker Airdrop</title>
 <meta name="description" content="Aplikasi pribadi untuk memantau garapan airdrop: saldo poin, deadline, antrean, dan check-in harian.">
 <meta name="theme-color" content="#FFF8F1">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -21,7 +19,7 @@
 <div id="splash" aria-hidden="true">
   <div class="splash-inner">
     <div class="splash-medal"><img src="assets/splash-ship.webp" alt=""></div>
-    <div class="splash-sea"><span class="wave w1"></span><span class="wave w2"></span></div>
+    <div class="splash-sea"><svg viewBox="0 0 472 26" preserveAspectRatio="none" aria-hidden="true"><path class="sw-a" d="M0 13 Q 14.75 5, 29.5 13 T 59 13 T 88.5 13 T 118 13 T 147.5 13 T 177 13 T 206.5 13 T 236 13 T 265.5 13 T 295 13 T 324.5 13 T 354 13 T 383.5 13 T 413 13 T 442.5 13 T 472 13 V26 H0 Z"/><path class="sw-b" d="M0 18 Q 14.75 10, 29.5 18 T 59 18 T 88.5 18 T 118 18 T 147.5 18 T 177 18 T 206.5 18 T 236 18 T 265.5 18 T 295 18 T 324.5 18 T 354 18 T 383.5 18 T 413 18 T 442.5 18 T 472 18 V26 H0 Z"/></svg></div>
     <h1 class="splash-title">Gentle Tracker</h1>
     <p class="splash-sub">Tracker Airdrop Pribadi</p>
     <div class="splash-dots"><span></span><span></span><span></span></div>
@@ -107,7 +105,7 @@
           <div class="hero-days" id="hero-days">—</div>
           <p class="hero-caption" id="greeting-sub">Ringkasan garapanmu hari ini.</p>
         </div>
-        <svg class="count-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8 3.5c0 5.2 8 5.2 8 0M8 20.5c0-5.2 8-5.2 8 0"/><path d="M9.5 7.2c.8 1.2 4.2 1.2 5 0"/></svg>
+        <svg class="count-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8.2 3.5c0 5 3.8 6 3.8 8.5s-3.8 3-3.8 8.5"/><path d="M15.8 3.5c0 5-3.8 6-3.8 8.5s3.8 3 3.8 8.5"/></svg>
       </div>
 
       <div class="section-head"><h3>Fokus Hari Ini</h3><div class="hero-sticker hidden" id="hero-sticker"><b id="hero-sticker-num">0</b><span>tugas hari ini</span></div><span class="muted small" id="fokus-count"></span></div>
@@ -139,12 +137,13 @@
         <button type="button" class="chip" data-af="giliranmu">Giliranmu</button>
         <button type="button" class="chip" data-af="thorfinn">Thorfinn</button>
       </div>
-      <div id="antrean-list" class="stack"></div>
       <button class="claim-promo" type="button" data-goto="claims">
         <img src="assets/pose-treasure.webp" alt="Thorfinn mengangkat peti harta">
         <span class="claim-promo-text"><b>Klaim — Cek Dulu</b><span>Lihat daftar klaim yang perlu dicek sebelum tenggatnya lewat.</span></span>
         <span class="claim-promo-arrow">&#8599;</span>
       </button>
+      <div id="antrean-list" class="stack"></div>
+
       <div class="giant-num" id="antrean-giant" aria-hidden="true"></div>
     </div>
 
@@ -281,14 +280,7 @@
     </div>
   </main>
 
-  <button id="fab-add" class="fab" type="button" title="Tambah project" aria-label="Tambah project">+</button>
 
-  <nav class="bottom-nav" id="main-tabs">
-    <button data-tab="beranda" class="active" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4.2 20.5 11"/><path d="M5.8 9.3v9.9h12.4V9.3"/><path d="M10 19.2v-4.4h4v4.4"/></svg></span><span>Beranda</span></button>
-    <button data-tab="antrean" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.4" cy="12" r="3.9"/><circle cx="17.6" cy="12" r="3.9"/><circle cx="12" cy="12" r="3.9"/><circle cx="12" cy="12" r="0.8" fill="currentColor" stroke="none"/></svg></span><span>Antrean</span><span class="nav-badge hidden" id="badge-antrean"></span></button>
-    <button data-tab="garapan" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 14.6c.9 3 4.1 5 8.2 5s7.3-2 8.2-5l-2.3 1.1H6.1z"/><path d="M12 15.5V5"/><path d="M12 5.2 16.8 11H12z"/><path d="M3.8 14.6C2.5 14 1.9 12.6 2.3 11M20.2 14.6c1.3-.6 1.9-2 1.5-3.6"/></svg></span><span>Garapan</span></button>
-    <button data-tab="selesai" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 18.8 5.7v5.4c0 4.5-2.9 7.6-6.8 9.7-3.9-2.1-6.8-5.2-6.8-9.7V5.7z"/><path d="M9.1 11.7l2.1 2.1 4-4.1"/></svg></span><span>Selesai</span></button>
-  </nav>
 </section>
 
 <!-- Modal tambah/edit project -->
@@ -325,7 +317,17 @@
   </div>
 </div>
 
+  <button id="fab-add" class="fab" type="button" title="Tambah project" aria-label="Tambah project">+</button>
+
+  <nav class="bottom-nav" id="main-tabs">
+    <button data-tab="beranda" class="active" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4.2 20.5 11"/><path d="M5.8 9.3v9.9h12.4V9.3"/><path d="M10 19.2v-4.4h4v4.4"/></svg></span><span>Beranda</span></button>
+    <button data-tab="antrean" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.4" cy="12" r="3.9"/><circle cx="17.6" cy="12" r="3.9"/><circle cx="12" cy="12" r="3.9"/><circle cx="12" cy="12" r="0.8" fill="currentColor" stroke="none"/></svg></span><span>Antrean</span><span class="nav-badge hidden" id="badge-antrean"></span></button>
+    <button data-tab="garapan" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 14.6c.9 3 4.1 5 8.2 5s7.3-2 8.2-5l-2.3 1.1H6.1z"/><path d="M12 15.5V5"/><path d="M12 5.2 16.8 11H12z"/><path d="M3.8 14.6C2.5 14 1.9 12.6 2.3 11M20.2 14.6c1.3-.6 1.9-2 1.5-3.6"/></svg></span><span>Garapan</span></button>
+    <button data-tab="selesai" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 18.8 5.7v5.4c0 4.5-2.9 7.6-6.8 9.7-3.9-2.1-6.8-5.2-6.8-9.7V5.7z"/><path d="M9.1 11.7l2.1 2.1 4-4.1"/></svg></span><span>Selesai</span></button>
+  </nav>
 <script src="app.js"></script>
+
+
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {

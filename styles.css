@@ -1,5 +1,10 @@
 /* Gentle Tracker v21 — Viking Pastel: krem lembut, gradasi teal-aqua,
    kartu putih membulat, ikon garis tipis tema Viking, maskot Thorfinn. */
+/* Font di-host sendiri (v22) — tidak lagi bergantung ke Google Fonts,
+   jadi tampilan selalu sesuai desain walau koneksi lambat. */
+@font-face { font-family: "Baloo 2"; src: url("assets/baloo2.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("assets/plusjakartasans.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("assets/fraunces.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 :root {
   --bg: #FFF8F1;
   --surface: #FFFFFF;
@@ -21,7 +26,7 @@
   --nav-h: 74px;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
 body {
   margin: 0;
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -29,6 +34,9 @@ body {
   color: var(--ink);
   font-size: 15px;
   line-height: 1.45;
+  overflow-x: clip;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 h1, h2, h3 { font-family: "Baloo 2", "Plus Jakarta Sans", sans-serif; margin: 0; line-height: 1.15; }
 button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
@@ -48,7 +56,7 @@ input, select, textarea { font-family: inherit; font-size: 14.5px; color: var(--
   transition: opacity .55s ease, visibility .55s;
 }
 #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-.splash-inner { text-align: center; padding: 20px; }
+.splash-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
 .splash-medal {
   width: 208px; height: 208px; margin: 0 auto; border-radius: 50%;
   overflow: hidden; border: 5px solid #fff; box-shadow: var(--shadow-lg);
@@ -59,21 +67,11 @@ input, select, textarea { font-family: inherit; font-size: 14.5px; color: var(--
   0%, 100% { transform: translateY(0) rotate(-1.2deg); }
   50% { transform: translateY(-11px) rotate(1.4deg); }
 }
-.splash-sea { position: relative; width: 236px; height: 26px; margin: -6px auto 0; overflow: hidden; }
-.splash-sea .wave {
-  position: absolute; left: 0; top: 0; width: 200%; height: 100%;
-  background-repeat: repeat-x; background-size: 118px 26px;
-}
-.splash-sea .w1 {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 118 26'%3E%3Cpath d='M0 13 Q14.75 3 29.5 13 T59 13 T88.5 13 T118 13 V26 H0 Z' fill='%234FB8D9'/%3E%3C/svg%3E");
-  animation: waveSlide 2.6s linear infinite;
-}
-.splash-sea .w2 {
-  top: 7px; opacity: .45;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 118 26'%3E%3Cpath d='M0 13 Q14.75 3 29.5 13 T59 13 T88.5 13 T118 13 V26 H0 Z' fill='%233EC6B4'/%3E%3C/svg%3E");
-  animation: waveSlide 4.2s linear infinite reverse;
-}
-@keyframes waveSlide { from { transform: translateX(0); } to { transform: translateX(-118px); } }
+.splash-sea { width: 236px; height: 26px; margin: -4px auto 0; overflow: hidden; }
+.splash-sea svg { display: block; width: 472px; height: 26px; animation: waveSlide 3.2s linear infinite; }
+.splash-sea .sw-a { fill: #4FB8D9; opacity: .55; }
+.splash-sea .sw-b { fill: #2BA79B; opacity: .8; }
+@keyframes waveSlide { from { transform: translateX(0); } to { transform: translateX(-236px); } }
 .splash-title { font-size: 36px; color: var(--teal-deep); margin-top: 16px; }
 .splash-sub { color: var(--muted); font-weight: 600; margin: 2px 0 0; }
 .splash-dots { display: flex; gap: 8px; justify-content: center; margin-top: 20px; }
@@ -119,7 +117,7 @@ input, select, textarea { font-family: inherit; font-size: 14.5px; color: var(--
 .view-head h2 { font-size: 29px; }
 .view-head p { color: var(--muted); font-weight: 600; margin: 2px 0 0; font-size: 13.5px; }
 .view-head.with-pose { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.head-pose { width: 118px; border-radius: 18px; border: 3px solid #fff; box-shadow: var(--shadow); transform: rotate(2deg); }
+.head-pose { width: 86px; height: 86px; object-fit: cover; object-position: center; border-radius: 50%; border: 3px solid #fff; box-shadow: var(--shadow); flex: none; }
 .section-head { display: flex; align-items: center; gap: 10px; margin: 22px 2px 10px; }
 .section-head h3 { font-size: 19.5px; }
 .back-btn {
@@ -150,10 +148,11 @@ input, select, textarea { font-family: inherit; font-size: 14.5px; color: var(--
 .drawer {
   position: fixed; top: 0; left: 0; bottom: 0; z-index: 90;
   width: min(302px, 85vw); background: #FFFCF8; border-radius: 0 26px 26px 0;
-  box-shadow: var(--shadow-lg); transform: translateX(-106%); transition: transform .32s ease;
+  box-shadow: var(--shadow-lg); transform: translateX(-106%);
+  visibility: hidden; transition: transform .32s ease, visibility 0s linear .32s;
   display: flex; flex-direction: column; padding-bottom: 14px;
 }
-.drawer.open { transform: none; }
+.drawer.open { transform: none; visibility: visible; transition: transform .32s ease; }
 .drawer-head { display: flex; align-items: center; gap: 12px; padding: 20px 16px 14px; border-bottom: 1.5px solid var(--line); }
 .drawer-ava { width: 54px; height: 54px; border-radius: 50%; border: 2.5px solid var(--tint); }
 .drawer-id { flex: 1; min-width: 0; }
@@ -178,13 +177,14 @@ input, select, textarea { font-family: inherit; font-size: 14.5px; color: var(--
   background: linear-gradient(128deg, var(--aqua-1) 0%, var(--aqua-2) 56%, var(--aqua-3) 118%);
   box-shadow: var(--shadow);
 }
-.hero-main { margin-top: 12px; padding-right: 148px; min-height: 104px; }
+.hero-main { margin-top: 12px; padding-right: 134px; min-height: 100px; }
 .hero-greet { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 27px; color: #0B3F42; margin: 0; line-height: 1.12; }
 .hero-date { color: rgba(11, 63, 66, .72); font-size: 12.5px; font-weight: 700; margin: 5px 0 0; }
 .hero-tag { color: rgba(11, 63, 66, .85); font-size: 13.5px; font-weight: 600; margin: 3px 0 0; }
 .hero-pose {
-  position: absolute; right: 12px; bottom: -16px; width: 148px; z-index: 2;
-  border-radius: 20px; border: 3.5px solid #fff; box-shadow: var(--shadow-lg); transform: rotate(-2deg);
+  position: absolute; right: 14px; bottom: -14px; width: 118px; height: 118px; z-index: 2;
+  object-fit: cover; object-position: center;
+  border-radius: 50%; border: 4px solid #fff; box-shadow: var(--shadow-lg);
 }
 .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: -20px; padding: 0 8px; position: relative; z-index: 3; }
 .summary-box { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); padding: 11px 6px 10px; text-align: center; }
@@ -300,7 +300,7 @@ input, select, textarea { font-family: inherit; font-size: 14.5px; color: var(--
   margin-top: 14px; width: 100%; background: var(--surface); border-radius: 22px; box-shadow: var(--shadow);
   padding: 12px 14px; display: flex; align-items: center; gap: 13px; text-align: left;
 }
-.claim-promo img { width: 92px; border-radius: 15px; flex: none; }
+.claim-promo img { width: 58px; height: 58px; object-fit: cover; object-position: center; border-radius: 50%; border: 2.5px solid #fff; box-shadow: var(--shadow); flex: none; }
 .claim-promo-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .claim-promo-text b { font-family: "Baloo 2", sans-serif; font-size: 16.5px; }
 .claim-promo-text span { color: var(--muted); font-size: 12.5px; font-weight: 600; }
@@ -309,7 +309,7 @@ input, select, textarea { font-family: inherit; font-size: 14.5px; color: var(--
   margin-top: 10px; border-radius: 24px; padding: 14px 16px; display: flex; align-items: center; gap: 14px;
   background: linear-gradient(120deg, #DFF5EC, #E2EFFB); box-shadow: var(--shadow);
 }
-.panen-card img { width: 118px; border-radius: 17px; border: 3px solid #fff; box-shadow: var(--shadow); }
+.panen-card img { width: 92px; height: 92px; object-fit: cover; object-position: center; border-radius: 50%; border: 3px solid #fff; box-shadow: var(--shadow); flex: none; }
 .panen-card h2 { font-size: 26px; }
 .panen-card p { color: #41655F; font-weight: 700; margin: 2px 0 8px; font-size: 13.5px; }
 .panen-tag {
@@ -370,15 +370,17 @@ details.card summary { font-family: "Baloo 2", sans-serif; font-weight: 700; cur
 
 /* ---------- FAB & NAVIGASI BAWAH ---------- */
 .fab {
-  position: fixed; right: 18px; bottom: calc(var(--nav-h) + 26px); z-index: 55;
-  width: 55px; height: 55px; border-radius: 50%; color: #fff; font-size: 29px; line-height: 1;
+  position: fixed; right: 18px; bottom: calc(var(--nav-h) + 32px); z-index: 55;
+  width: 52px; height: 52px; border-radius: 50%; color: #fff; font-size: 27px; line-height: 1;
   background: linear-gradient(135deg, var(--aqua-1), var(--aqua-2));
   box-shadow: 0 14px 26px rgba(43, 167, 155, .4);
+  transform: translateZ(0);
 }
 .bottom-nav {
   position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 60;
-  max-width: 740px; margin: 0 auto; background: rgba(255,255,255,.97);
+  max-width: 740px; margin: 0 auto; background: #fff;
   border-radius: 27px; box-shadow: var(--shadow-lg); display: flex; padding: 8px 6px;
+  transform: translateZ(0); will-change: transform; backface-visibility: hidden;
 }
 .bottom-nav button {
   position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px;
