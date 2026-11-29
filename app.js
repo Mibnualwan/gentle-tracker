@@ -104,15 +104,17 @@
       }
     });
   });
-  $("logout-btn").addEventListener("click", function () { sb.auth.signOut(); });
-  $("refresh-btn").addEventListener("click", loadAll);
+  document.querySelectorAll("[data-act-logout]").forEach(function (b) { b.addEventListener("click", function () { sb.auth.signOut(); }); });
+  document.querySelectorAll("[data-act-refresh]").forEach(function (b) { b.addEventListener("click", loadAll); });
 
   sb.auth.onAuthStateChange(function (_evt, session) {
     state.user = session && session.user ? session.user : null;
     if (state.user) {
       $("user-email").textContent = state.user.email;
+      var de = $("drawer-email"); if (de) de.textContent = state.user.email;
       showApp(); loadAll();
     } else { showAuth(); }
+    hideSplash();
   });
 
   // ---------- LOAD (+ cache lokal untuk offline) ----------
@@ -168,7 +170,7 @@
   }
 
   // ---------- NAVIGASI ----------
-  var ALL_VIEWS = ["beranda", "antrean", "garapan", "selesai", "deadlines", "checklist", "claims", "rejected", "detail"];
+  var ALL_VIEWS = ["beranda", "antrean", "garapan", "selesai", "deadlines", "checklist", "claims", "rejected", "detail", "profil", "pengaturan"];
   var MAIN_VIEWS = ["beranda", "antrean", "garapan", "selesai"];
   var scrollMem = {};
   var NAV_KEY = "gt-nav-v1";
@@ -211,12 +213,40 @@
   });
   $("detail-back").addEventListener("click", function () { showView(state.lastMain); });
 
+  // ---------- DRAWER, SPLASH, PROFIL (v21) ----------
+  function openDrawer() { $("drawer").classList.add("open"); $("drawer").setAttribute("aria-hidden", "false"); $("drawer-overlay").classList.remove("hidden"); }
+  function closeDrawer() { $("drawer").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); $("drawer-overlay").classList.add("hidden"); }
+  document.querySelectorAll(".js-drawer-open").forEach(function (b) { b.addEventListener("click", openDrawer); });
+  $("drawer-close").addEventListener("click", closeDrawer);
+  $("drawer-overlay").addEventListener("click", closeDrawer);
+  document.addEventListener("click", function (e) { if (e.target.closest("#drawer [data-goto]")) closeDrawer(); });
+  var splashHidden = false;
+  function hideSplash() {
+    if (splashHidden) return; splashHidden = true;
+    setTimeout(function () { var s = $("splash"); if (s) s.classList.add("hide"); }, 750);
+  }
+  setTimeout(hideSplash, 6000);
+  var bcc = $("btn-clear-cache");
+  if (bcc) bcc.addEventListener("click", function () {
+    if (!confirm("Bersihkan cache aplikasi dan muat ulang?")) return;
+    var jobs = [];
+    if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+    if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+    Promise.all(jobs).then(function () { location.reload(); });
+  });
+  function renderProfil() {
+    if ($("pstat-garapan")) $("pstat-garapan").textContent = state.projects.filter(isGarapan).length;
+    if ($("pstat-antrean")) $("pstat-antrean").textContent = state.projects.filter(isQueue).length;
+    if ($("pstat-selesai")) $("pstat-selesai").textContent = state.projects.filter(isSelesai).length;
+    if ($("pstat-total")) $("pstat-total").textContent = state.projects.length;
+  }
+
   // ---------- RENDER ----------
   var bootDone = false;
   function renderAll() {
     var y = window.scrollY || 0;
     renderBeranda(); renderAntrean(); renderGarapan(); renderSelesai();
-    renderDeadlines(); renderChecklist(); renderClaims(); renderRejected();
+    renderDeadlines(); renderChecklist(); renderClaims(); renderRejected(); renderProfil();
     if (state.view === "detail" && state.detailId) renderDetail(state.detailId);
     if (!bootDone) {
       bootDone = true;
@@ -231,7 +261,7 @@
     if (y) requestAnimationFrame(function () { window.scrollTo(0, y); });
   }
   function emptyState(msg) {
-    return '<div class="empty-state"><img src="assets/mascot.webp?v=5" alt=""><p>' + esc(msg) + "</p></div>";
+    return '<div class="empty-state"><img src="assets/mascot.webp?v=6" alt=""><p>' + esc(msg) + "</p></div>";
   }
   function deadlineBadge(dateStr) {
     var n = daysLeft(dateStr);
@@ -312,6 +342,11 @@
     merged.forEach(function (m) { m.n = daysLeft(m.date); });
     var upcoming = merged.filter(function (m) { return m.n !== null && m.n >= 0; }).sort(function (a, b) { return a.n - b.n; });
     var lateCount = merged.filter(function (m) { return m.n !== null && m.n < 0; }).length;
+    var urgentCount = merged.filter(function (m) { return m.n !== null && m.n <= 3; }).length;
+    document.querySelectorAll(".bell-badge").forEach(function (bb) {
+      bb.textContent = urgentCount > 99 ? "99+" : urgentCount;
+      bb.classList.toggle("hidden", urgentCount === 0);
+    });
     // Hero poster: hitung mundur ke deadline terdekat
     if (state.offline) {
       $("hero-days").textContent = "OFFLINE";
@@ -336,15 +371,18 @@
     $("fokus-list").innerHTML = focus.map(function (f) {
       var dayNum = f.n < 0 ? Math.abs(f.n) : f.n;
       var dayLbl = f.n < 0 ? "hari lewat" : f.n === 0 ? "hari ini" : "hari";
-      return '<div class="item focus-card"' + (f.projectId ? ' data-open="' + f.projectId + '"' : "") + '><div class="focus-main"><h3>' + esc(f.title) + "</h3>" +
+      return '<div class="item focus-card"' + (f.projectId ? ' data-open="' + f.projectId + '"' : "") + '><span class="focus-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21.5v-17"/><path d="M6 5.2 18.5 8.2 6 11.2z"/></svg></span><div class="focus-main"><h3>' + esc(f.title) + "</h3>" +
         (f.sub ? '<p class="muted small">' + esc(f.sub) + "</p>" : "") +
         (f.handler ? '<span class="badge' + (f.handler === "user" ? " handler-user" : "") + '">' + esc(f.handler === "user" ? "giliranmu" : f.handler) + "</span>" : "") +
         '</div><div class="day-box' + (f.n < 0 ? " late" : "") + '"><b>' + dayNum + "</b><span>" + dayLbl + "</span></div></div>";
     }).join("") || emptyState("Tidak ada tugas mendesak hari ini.");
     var doneCount = state.items.filter(function (i) { return state.checks[i.id]; }).length;
+    var ICO_HOUR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8 3.5c0 5.2 8 5.2 8 0M8 20.5c0-5.2 8-5.2 8 0"/></svg>';
+    var ICO_SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 18.8 5.7v5.4c0 4.5-2.9 7.6-6.8 9.7-3.9-2.1-6.8-5.2-6.8-9.7V5.7z"/><path d="M9.1 11.7l2.1 2.1 4-4.1"/></svg>';
+    var ICO_SHIELDS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.4" cy="12" r="3.9"/><circle cx="17.6" cy="12" r="3.9"/><circle cx="12" cy="12" r="3.9"/></svg>';
     $("summary").innerHTML =
-      box(lateCount, "Terlambat", lateCount > 0 ? " late" : "") + box(doneCount, "Selesai hari ini", "") + box(queue.length, "Antrean", "");
-    function box(v, l, cls) { return '<div class="summary-box' + cls + '"><b>' + esc(v) + "</b><span>" + esc(l) + "</span></div>"; }
+      box(lateCount, "Terlambat", lateCount > 0 ? " late" : "", ICO_HOUR) + box(doneCount, "Selesai hari ini", "", ICO_SHIELD) + box(queue.length, "Antrean", "", ICO_SHIELDS);
+    function box(v, l, cls, ico) { return '<div class="summary-box' + cls + '"><span class="sb-ico">' + ico + "</span><b>" + esc(v) + "</b><span>" + esc(l) + "</span></div>"; }
     $("menu-checklist-sub").textContent = doneCount + "/" + state.items.length + " selesai hari ini";
     $("menu-deadline-sub").textContent = state.deadlines.filter(function (d) { return !d.done; }).length + " deadline terbuka";
     $("menu-claims-sub").textContent = state.claims.filter(function (c) { return c.status === "cek"; }).length + " perlu dicek";
@@ -465,7 +503,7 @@
     rows += kv("Deadline", p.deadline_date ? esc(fmtDate(p.deadline_date)) + (n !== null ? " (" + esc(relLabel(n)) + ")" : "") : "");
     rows += kv("Terakhir diubah", p.updated_at ? esc(String(p.updated_at).slice(0, 10)) : "");
     $("detail-body").innerHTML =
-      '<div class="detail-hero"><img src="assets/mascot.webp?v=5" alt=""><div><h3>' + esc(p.name) + "</h3>" +
+      '<div class="detail-hero"><img src="assets/mascot.webp?v=6" alt=""><div><h3>' + esc(p.name) + "</h3>" +
       '<span class="badge">' + esc(catLabel(p.category)) + '</span><span class="badge">' + esc(p.handler) + "</span>" +
       (p.deadline_date ? deadlineBadge(p.deadline_date) : "") + "</div></div>" +
       '<div class="kv"><div class="kv-row"><span>Saldo / poin</span><span class="inline"><input id="detail-balance" style="width:150px;margin:0" value="' + esc(p.balance) + '" placeholder="saldo/poin">' +
