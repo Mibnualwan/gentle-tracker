@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Gentle Tracker — Tracker Airdrop</title>
 <meta name="description" content="Aplikasi pribadi untuk memantau garapan airdrop: saldo poin, deadline, antrean, dan check-in harian.">
-<meta name="theme-color" content="#040E10">
+<meta name="theme-color" content="#FFF8F1">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -18,7 +18,7 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="auroraGrad" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#34C4BB"/><stop offset=".35" stop-color="#57A8DC"/><stop offset=".68" stop-color="#7C93E0"/><stop offset="1" stop-color="#A37FF7"/>
+<stop offset="0" stop-color="#2BB3A3"/><stop offset=".35" stop-color="#4FB8D9"/><stop offset=".68" stop-color="#8FB8EC"/><stop offset="1" stop-color="#34BFA9"/>
 </linearGradient></defs></svg>
 
 <!-- Layar setup -->
@@ -71,6 +71,7 @@
     <!-- BERANDA -->
     <div id="view-beranda" class="view-panel">
       <div class="hero-card">
+        <img class="hero-mascot" src="assets/mascot.webp?v=5" alt="Maskot Thorfinn">
         <p class="hero-greet" id="greeting-text">Halo!</p>
         <div class="hero-days" id="hero-days">—</div>
         <p class="hero-caption" id="greeting-sub">Ringkasan garapanmu hari ini.</p>
