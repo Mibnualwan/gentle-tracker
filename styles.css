@@ -272,4 +272,3 @@ details.card summary{cursor:pointer;font-weight:600}
 .pcard-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;align-items:center}
 .pcard-foot{display:flex;align-items:center;margin-top:10px}
 .pcard-foot .pcard-arrow{margin-left:auto;width:34px;height:34px;min-height:34px;font-size:.95rem}
-html,body{overscroll-behavior-y:none}
