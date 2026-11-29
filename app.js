@@ -481,6 +481,12 @@
   function renderChecklist() {
     var doneCount = state.items.filter(function (i) { return state.checks[i.id]; }).length;
     $("checklist-progress").textContent = "Progres hari ini: " + doneCount + " dari " + state.items.length + " selesai.";
+    var allBtn = $("checkin-all-btn");
+    if (allBtn) {
+      var left = state.items.length - doneCount;
+      allBtn.classList.toggle("hidden", left === 0);
+      allBtn.textContent = "Check in semua (" + left + " tersisa)";
+    }
     var html = "", lastGroup = null;
     state.items.forEach(function (i) {
       if (i.group_name !== lastGroup) { html += '<div class="group-head">' + esc(groupLabel[i.group_name] || i.group_name) + "</div>"; lastGroup = i.group_name; }
@@ -614,6 +620,17 @@
       sb.from("checklist_checks").upsert({ item_id: id, check_date: jakartaToday(), done: el.checked, updated_at: new Date().toISOString() }, { onConflict: "item_id,check_date" })
         .then(function (r) { if (r.error) alert(r.error.message); else { state.checks[id] = el.checked; saveCache(); renderBeranda(); renderChecklist(); } });
     }
+  });
+  $("checkin-all-btn").addEventListener("click", function () {
+    var rows = state.items.filter(function (i) { return !state.checks[i.id]; }).map(function (i) {
+      return { item_id: i.id, check_date: jakartaToday(), done: true, updated_at: new Date().toISOString() };
+    });
+    if (!rows.length) return;
+    sb.from("checklist_checks").upsert(rows, { onConflict: "item_id,check_date" }).then(function (r) {
+      if (r.error) { alert(r.error.message); return; }
+      rows.forEach(function (row) { state.checks[row.item_id] = true; });
+      saveCache(); renderBeranda(); renderChecklist();
+    });
   });
   $("project-search").addEventListener("input", renderGarapan);
   $("antrean-search").addEventListener("input", function () { state.antreanQuery = this.value.toLowerCase(); renderAntrean(); });

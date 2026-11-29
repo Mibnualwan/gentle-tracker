@@ -103,6 +103,9 @@ code{background:var(--surface2);padding:1px 6px;border-radius:6px;overflow-wrap:
 .menu-emoji{font-size:1.3rem;margin-bottom:4px}
 .foot-note{margin-top:22px;overflow-wrap:anywhere}
 
+/* ---------- Check-in Harian ---------- */
+#checkin-all-btn{width:100%;margin:0 0 12px;background:var(--aurora-rich);border:none;color:#fff;font-weight:700;border-radius:999px;padding:12px;box-shadow:0 4px 14px rgba(124,147,224,.35)}
+
 /* ---------- Fokus Hari Ini ---------- */
 .focus-card{display:flex;gap:12px;align-items:center}
 .focus-main{flex:1;min-width:0}
