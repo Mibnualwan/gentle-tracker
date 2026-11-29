@@ -290,6 +290,10 @@
     t = t.replace(/^\s*sweep\s*#?\d+\s*[:\uFF1A]\s*/i, "");
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
+  function focusNote(note) {
+    var t = cardNote(note).replace(/^SELESAI DIKERJAKAN USER[^:]*:\s*/i, "");
+    return previewText(t.charAt(0).toUpperCase() + t.slice(1), 80);
+  }
   function previewText(text, max) {
     var t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
     if (t.length <= max) return t;
@@ -366,7 +370,7 @@
     }
     // Fokus Hari Ini: antrean user + deadline dengan sisa <=7 hari (termasuk yang terlambat)
     var focus = [];
-    queue.forEach(function (p) { var n = daysLeft(p.deadline_date); if (n !== null && n <= 7) focus.push({ title: p.name, sub: previewText(p.note || "", 90), projectId: p.id, handler: p.handler, n: n }); });
+    queue.forEach(function (p) { var n = daysLeft(p.deadline_date); if (n !== null && n <= 7) focus.push({ title: p.name, sub: focusNote(p.note || ""), projectId: p.id, handler: p.handler, n: n }); });
     state.deadlines.forEach(function (d) { if (d.done) return; var n = daysLeft(d.date); if (n !== null && n <= 7) focus.push({ title: d.title, sub: d.time_label || "", projectId: null, handler: null, n: n }); });
     focus.sort(function (a, b) { return a.n - b.n; });
     focus = focus.slice(0, 5);
@@ -376,9 +380,10 @@
     $("fokus-list").innerHTML = focus.map(function (f) {
       var dayNum = f.n < 0 ? Math.abs(f.n) : f.n;
       var dayLbl = f.n < 0 ? "hari lewat" : f.n === 0 ? "hari ini" : "hari";
+      var meta = f.sub || "";
+      if (f.handler === "user") meta = meta ? meta + " · Giliranmu" : "Giliranmu";
       return '<div class="item focus-card"' + (f.projectId ? ' data-open="' + f.projectId + '"' : "") + '><div class="focus-main"><h3>' + esc(f.title) + "</h3>" +
-        (f.sub ? '<p class="muted small">' + esc(f.sub) + "</p>" : "") +
-        (f.handler ? '<span class="badge' + (f.handler === "user" ? " handler-user" : "") + '">' + esc(f.handler === "user" ? "giliranmu" : f.handler) + "</span>" : "") +
+        (meta ? '<p class="muted small">' + esc(meta) + "</p>" : "") +
         '</div><div class="day-box' + (f.n < 0 ? " late" : "") + '"><b>' + dayNum + "</b><span>" + dayLbl + "</span></div></div>";
     }).join("") || emptyState("Tidak ada tugas mendesak hari ini.");
     var doneCount = state.items.filter(function (i) { return state.checks[i.id]; }).length;

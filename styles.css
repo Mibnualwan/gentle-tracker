@@ -106,11 +106,11 @@ code{background:var(--surface2);padding:1px 6px;border-radius:6px;overflow-wrap:
 /* ---------- Fokus Hari Ini ---------- */
 .focus-card{display:flex;gap:12px;align-items:center}
 .focus-main{flex:1;min-width:0}
-.focus-main h3{font-size:.99rem;margin:0 0 3px;overflow-wrap:anywhere}
-.focus-main p{margin:0;overflow-wrap:anywhere}
-.day-box{flex:none;min-width:66px;text-align:center;border:1.5px solid rgba(255,255,255,.22);border-radius:14px;padding:7px 6px}
-.day-box b{font-family:var(--font-display);font-weight:400;font-size:1.5rem;display:block;line-height:1.05}
-.day-box span{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.focus-main h3{font-size:.95rem;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.focus-main p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-box{flex:none;width:58px;text-align:center;border:1.5px solid rgba(255,255,255,.22);border-radius:10px;padding:5px 4px}
+.day-box b{font-family:var(--font-display);font-weight:400;font-size:1.12rem;display:block;line-height:1.1}
+.day-box span{font-size:.56rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
 .day-box.late{border-color:var(--pink)}
 .day-box.late b{color:#FC7A9E}
 
