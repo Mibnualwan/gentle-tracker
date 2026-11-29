@@ -116,13 +116,22 @@
       }
     });
   });
-  $("logout-btn").addEventListener("click", function () { sb.auth.signOut(); });
-  $("refresh-btn").addEventListener("click", loadAll);
+  // ---------- DRAWER (menu hamburger) ----------
+  function openDrawer() { $("drawer").classList.add("open"); $("drawer").setAttribute("aria-hidden", "false"); $("drawer-backdrop").classList.remove("hidden"); }
+  function closeDrawer() { $("drawer").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); $("drawer-backdrop").classList.add("hidden"); }
+  $("menu-btn").addEventListener("click", openDrawer);
+  $("drawer-backdrop").addEventListener("click", closeDrawer);
+  $("drawer-refresh").addEventListener("click", function () { closeDrawer(); loadAll(); });
+  $("drawer-logout").addEventListener("click", function () { sb.auth.signOut(); });
+  document.querySelectorAll("#drawer .drawer-item[data-goto]").forEach(function (b) { b.addEventListener("click", closeDrawer); });
+  document.querySelectorAll("[data-back]").forEach(function (b) { b.addEventListener("click", function () { showView(state.lastMain); }); });
 
   sb.auth.onAuthStateChange(function (_evt, session) {
     state.user = session && session.user ? session.user : null;
     if (state.user) {
       $("user-email").textContent = state.user.email;
+      $("drawer-email").textContent = state.user.email;
+      $("profil-email").textContent = state.user.email;
       showApp(); loadAll();
     } else { showAuth(); }
   });
@@ -180,7 +189,7 @@
   }
 
   // ---------- NAVIGASI ----------
-  var ALL_VIEWS = ["beranda", "antrean", "garapan", "selesai", "deadlines", "checklist", "claims", "rejected", "detail"];
+  var ALL_VIEWS = ["beranda", "antrean", "garapan", "selesai", "deadlines", "checklist", "claims", "rejected", "detail", "profil", "notifikasi"];
   var MAIN_VIEWS = ["beranda", "antrean", "garapan", "selesai"];
   var scrollMem = {};
   var NAV_KEY = "gt-nav-v1";
@@ -327,13 +336,20 @@
     // Hero poster: hitung mundur ke deadline terdekat
     if (state.offline) {
       $("hero-days").textContent = "OFFLINE";
+      $("hero-dl").classList.add("hidden");
+      $("greeting-sub").classList.remove("hidden");
       $("greeting-sub").textContent = "Mode offline — menampilkan data terakhir yang tersimpan di perangkat ini.";
     } else if (upcoming.length) {
       var near = upcoming[0];
       $("hero-days").textContent = near.n === 0 ? "HARI INI" : near.n + " HARI";
-      $("greeting-sub").textContent = "sampai deadline terdekat — " + near.title + " (" + fmtDate(near.date) + ")";
+      $("hero-dl").classList.remove("hidden");
+      $("greeting-sub").classList.add("hidden");
+      $("hero-dl-name").textContent = near.title;
+      $("hero-dl-chip").textContent = near.n === 0 ? "Tutup hari ini" : "Tutup " + fmtDate(near.date);
     } else {
       $("hero-days").textContent = "AMAN";
+      $("hero-dl").classList.add("hidden");
+      $("greeting-sub").classList.remove("hidden");
       $("greeting-sub").textContent = "Tidak ada deadline terbuka. Santai dulu.";
     }
     // Fokus Hari Ini: antrean user + deadline dengan sisa <=7 hari (termasuk yang terlambat)
@@ -356,6 +372,23 @@
     var doneCount = state.items.filter(function (i) { return state.checks[i.id]; }).length;
     $("summary").innerHTML =
       box(lateCount, "Terlambat", lateCount > 0 ? " late" : "") + box(doneCount, "Selesai hari ini", "") + box(queue.length, "Antrean", "");
+    // Notifikasi: deadline terlambat + <=3 hari ke depan
+    var notifs = merged.filter(function (m) { return m.n !== null && m.n <= 3; }).sort(function (a, b) { return a.n - b.n; });
+    var nb = $("notif-badge");
+    if (notifs.length) { nb.textContent = notifs.length > 99 ? "99+" : notifs.length; nb.classList.remove("hidden"); } else { nb.classList.add("hidden"); }
+    $("notif-list").innerHTML = notifs.map(function (m) {
+      var dayNum = m.n < 0 ? Math.abs(m.n) : m.n;
+      var dayLbl = m.n < 0 ? "hari lewat" : m.n === 0 ? "hari ini" : "hari lagi";
+      var sub = m.n < 0 ? "Sudah lewat " + Math.abs(m.n) + " hari — " + fmtDate(m.date) : m.n === 0 ? "Tutup hari ini — " + fmtDate(m.date) : "Tutup " + fmtDate(m.date);
+      return '<div class="item focus-card"><div class="focus-main"><h3>' + esc(m.title) + '</h3><p class="muted small">' + esc(sub) + '</p></div><div class="day-box' + (m.n < 0 ? " late" : "") + '"><b>' + dayNum + "</b><span>" + dayLbl + "</span></div></div>";
+    }).join("") || emptyState("Tidak ada notifikasi mendesak. Deadline <=3 hari dan yang terlambat akan muncul di sini.");
+    // Profil: statistik ringkas
+    $("profil-stats").innerHTML =
+      pbox(state.projects.filter(function (p) { return p.category === "aktif"; }).length, "Garapan aktif") +
+      pbox(queue.length, "Antrean") +
+      pbox(state.projects.filter(function (p) { return p.category === "selesai"; }).length, "Selesai") +
+      pbox(state.claims.length, "Klaim dicek");
+    function pbox(v, l) { return '<div class="summary-box"><b>' + esc(v) + "</b><span>" + esc(l) + "</span></div>"; }
     function box(v, l, cls) { return '<div class="summary-box' + cls + '"><b>' + esc(v) + "</b><span>" + esc(l) + "</span></div>"; }
     $("menu-checklist-sub").textContent = doneCount + "/" + state.items.length + " selesai hari ini";
     $("menu-deadline-sub").textContent = state.deadlines.filter(function (d) { return !d.done; }).length + " deadline terbuka";

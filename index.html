@@ -78,8 +78,7 @@
       <b>Gentle Tracker</b>
       <span class="muted small" id="today-label"></span>
     </div>
-    <button id="refresh-btn" class="icon-btn" type="button" title="Muat ulang" aria-label="Muat ulang">&#8635;</button>
-    <button id="logout-btn" class="icon-btn" type="button" title="Keluar" aria-label="Keluar">&#9099;</button>
+    <button id="menu-btn" class="icon-btn menu-btn" type="button" title="Menu" aria-label="Menu"><span></span><span></span><span></span></button>
   </header>
 
   <main class="main">
@@ -88,6 +87,11 @@
       <div class="hero-card">
         <p class="hero-greet" id="greeting-text">Halo!</p>
         <div class="hero-days" id="hero-days">—</div>
+        <div class="hero-dl hidden" id="hero-dl">
+          <p class="hero-dl-label">Deadline terdekat</p>
+          <p class="hero-dl-name" id="hero-dl-name">—</p>
+          <span class="hero-dl-chip" id="hero-dl-chip">—</span>
+        </div>
         <p class="hero-caption" id="greeting-sub">Ringkasan garapanmu hari ini.</p>
         <div class="hero-sticker" id="hero-sticker"><b id="hero-sticker-num">0</b><span>tugas hari ini</span></div>
       </div>
@@ -197,9 +201,44 @@
       <div class="section-head"><button class="back-btn" id="detail-back" type="button">&#8592;</button><h3>Detail Project</h3></div>
       <div id="detail-body"></div>
     </div>
+
+    <!-- PROFIL -->
+    <div id="view-profil" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" data-back type="button">&#8592;</button><h3>Profil</h3></div>
+      <div class="card profil-card">
+        <img class="profil-avatar" src="assets/mascot.webp?v=5" alt="Maskot Gentle Tracker">
+        <h3 class="profil-name">gentle criminal</h3>
+        <p class="muted small" id="profil-email"></p>
+      </div>
+      <div id="profil-stats" class="summary-grid"></div>
+      <div class="card">
+        <h4>Tentang</h4>
+        <p class="muted small">Gentle Tracker — tracker airdrop pribadi: saldo poin, deadline, antrean garapan, dan check-in harian dalam satu aplikasi.</p>
+      </div>
+    </div>
+
+    <!-- NOTIFIKASI -->
+    <div id="view-notifikasi" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" data-back type="button">&#8592;</button><h3>Notifikasi</h3></div>
+      <div id="notif-list" class="stack"></div>
+    </div>
   </main>
 
   <button id="fab-add" class="fab" type="button" title="Tambah project" aria-label="Tambah project">+</button>
+
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <img class="drawer-avatar" src="assets/mascot.webp?v=5" alt="">
+      <div><b>gentle criminal</b><span class="muted small" id="drawer-email"></span></div>
+    </div>
+    <button class="drawer-item" data-goto="profil" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="url(#auroraGrad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>Profil</button>
+    <button class="drawer-item" data-goto="notifikasi" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="url(#auroraGrad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>Notifikasi<span class="drawer-badge hidden" id="notif-badge"></span></button>
+    <button class="drawer-item" id="drawer-refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="url(#auroraGrad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>Muat ulang</button>
+    <div class="drawer-foot">
+      <button class="drawer-item danger" id="drawer-logout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#FC7A9E" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Sign Out</button>
+    </div>
+  </aside>
 
   <nav class="bottom-nav" id="main-tabs">
     <button data-tab="beranda" class="active" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="url(#auroraGrad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 9.4V20h11.6V9.4"/><path d="M9.8 20v-5.2h4.4V20"/></svg></span><span>Beranda</span></button>
