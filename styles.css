@@ -117,7 +117,7 @@ input, select, textarea { font-family: inherit; font-size: 14.5px; color: var(--
 .view-head h2 { font-size: 29px; }
 .view-head p { color: var(--muted); font-weight: 600; margin: 2px 0 0; font-size: 13.5px; }
 .view-head.with-pose { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.head-pose { width: 86px; height: 86px; object-fit: cover; object-position: center; border-radius: 50%; border: 3px solid #fff; box-shadow: var(--shadow); flex: none; }
+.head-pose { height: 96px; width: auto; flex: none; filter: drop-shadow(0 6px 10px rgba(11, 63, 66, .15)); }
 .section-head { display: flex; align-items: center; gap: 10px; margin: 22px 2px 10px; }
 .section-head h3 { font-size: 19.5px; }
 .back-btn {
@@ -177,21 +177,25 @@ input, select, textarea { font-family: inherit; font-size: 14.5px; color: var(--
   background: linear-gradient(128deg, var(--aqua-1) 0%, var(--aqua-2) 56%, var(--aqua-3) 118%);
   box-shadow: var(--shadow);
 }
-.hero-main { margin-top: 12px; padding-right: 134px; min-height: 100px; }
-.hero-greet { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 27px; color: #0B3F42; margin: 0; line-height: 1.12; }
+.hero-main { margin-top: 12px; padding-right: 46%; min-height: 118px; }
+.hero-greet { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 29px; color: #0B3F42; margin: 0; line-height: 1.12; }
 .hero-date { color: rgba(11, 63, 66, .72); font-size: 12.5px; font-weight: 700; margin: 5px 0 0; }
 .hero-tag { color: rgba(11, 63, 66, .85); font-size: 13.5px; font-weight: 600; margin: 3px 0 0; }
 .hero-pose {
-  position: absolute; right: 14px; bottom: -14px; width: 118px; height: 118px; z-index: 2;
-  object-fit: cover; object-position: center;
-  border-radius: 50%; border: 4px solid #fff; box-shadow: var(--shadow-lg);
+  position: absolute; right: 0; bottom: -4px; width: 47%; max-width: 235px; z-index: 2;
+  filter: drop-shadow(0 10px 14px rgba(11, 63, 66, .18));
 }
 .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: -20px; padding: 0 8px; position: relative; z-index: 3; }
-.summary-box { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); padding: 11px 6px 10px; text-align: center; }
-.summary-box .sb-ico { display: flex; justify-content: center; color: var(--teal-deep); margin-bottom: 1px; }
+.summary-box { background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); padding: 13px 6px 12px; text-align: center; }
+.summary-box .sb-ico {
+  display: flex; align-items: center; justify-content: center; color: var(--teal-deep);
+  width: 46px; height: 46px; margin: 0 auto 5px; border: 1.6px solid currentColor; border-radius: 13px;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4.6px rgba(12, 91, 87, .35);
+}
 .summary-box .sb-ico svg { width: 23px; height: 23px; }
-.summary-box b { font-family: "Baloo 2", sans-serif; font-size: 26px; display: block; line-height: 1.1; }
-.summary-box span { color: var(--muted); font-size: 11.5px; font-weight: 700; }
+.summary-box b { font-family: "Baloo 2", sans-serif; font-size: 30px; display: block; line-height: 1.1; }
+.summary-box .sb-label { display: block; font-size: 12.5px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+.summary-box .sb-sub { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
 .summary-box.late b { color: #D14B6E; }
 .summary-box.late .sb-ico { color: #D14B6E; }
 .count-card {
@@ -201,7 +205,11 @@ input, select, textarea { font-family: inherit; font-size: 14.5px; color: var(--
 .count-label { font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--teal); }
 .hero-days { font-family: "Fraunces", serif; font-weight: 700; font-size: 43px; color: var(--ink); line-height: 1.05; margin-top: 3px; }
 .hero-caption { color: var(--muted); font-weight: 600; font-size: 13.5px; margin: 4px 0 0; }
-.count-ico { width: 52px; height: 52px; color: var(--gold); flex: none; opacity: .92; }
+.count-ico {
+  width: 66px; height: 66px; color: var(--gold); flex: none; padding: 11px;
+  border: 1.6px solid rgba(201, 162, 75, .85); border-radius: 15px;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4.6px rgba(201, 162, 75, .4);
+}
 .hero-sticker {
   margin-left: auto; background: var(--pink); color: #fff; border-radius: 99px;
   padding: 5px 13px; font-family: "Baloo 2", sans-serif; font-size: 13px;
@@ -252,6 +260,19 @@ input, select, textarea { font-family: inherit; font-size: 14.5px; color: var(--
 .focus-ico svg { width: 20px; height: 20px; }
 .focus-main { flex: 1; min-width: 0; }
 .focus-main h3 { font-size: 16px; }
+.focus-list { background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); padding: 4px 16px; }
+.focus-list .item { background: transparent; box-shadow: none; border-radius: 0; padding: 13px 0; }
+.focus-list .item + .item { border-top: 1px solid #F3E9DC; }
+.focus-list .empty { padding: 14px 0; }
+.focus-check {
+  flex: none; width: 27px; height: 27px; border-radius: 50%;
+  border: 1.8px solid #D8C9B4; color: #C9B896;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.focus-check svg { width: 14px; height: 14px; }
+.focus-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.focus-meta .late-text { color: #D14B6E; font-weight: 800; }
+.summary-box.late .sb-ico { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4.6px rgba(209, 75, 110, .35); }
 .day-box {
   flex: none; background: var(--tint); border-radius: 15px; padding: 7px 0 6px; width: 56px; text-align: center;
 }
@@ -302,7 +323,7 @@ input, select, textarea { font-family: inherit; font-size: 14.5px; color: var(--
   margin-top: 14px; width: 100%; background: var(--surface); border-radius: 22px; box-shadow: var(--shadow);
   padding: 12px 14px; display: flex; align-items: center; gap: 13px; text-align: left;
 }
-.claim-promo img { width: 58px; height: 58px; object-fit: cover; object-position: center; border-radius: 50%; border: 2.5px solid #fff; box-shadow: var(--shadow); flex: none; }
+.claim-promo img { height: 62px; width: auto; flex: none; }
 .claim-promo-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .claim-promo-text b { font-family: "Baloo 2", sans-serif; font-size: 16.5px; }
 .claim-promo-text span { color: var(--muted); font-size: 12.5px; font-weight: 600; }
@@ -311,7 +332,7 @@ input, select, textarea { font-family: inherit; font-size: 14.5px; color: var(--
   margin-top: 10px; border-radius: 24px; padding: 14px 16px; display: flex; align-items: center; gap: 14px;
   background: linear-gradient(120deg, #DFF5EC, #E2EFFB); box-shadow: var(--shadow);
 }
-.panen-card img { width: 92px; height: 92px; object-fit: cover; object-position: center; border-radius: 50%; border: 3px solid #fff; box-shadow: var(--shadow); flex: none; }
+.panen-card img { height: 108px; width: auto; flex: none; filter: drop-shadow(0 6px 10px rgba(11, 63, 66, .15)); }
 .panen-card h2 { font-size: 26px; }
 .panen-card p { color: #41655F; font-weight: 700; margin: 2px 0 8px; font-size: 13.5px; }
 .panen-tag {
@@ -388,10 +409,10 @@ details.card summary { font-family: "Baloo 2", sans-serif; font-weight: 700; cur
   position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px;
   font-size: 11px; font-weight: 700; color: var(--muted); padding: 2px 0 3px; border-radius: 18px;
 }
-.bottom-nav .nav-icon { display: inline-flex; padding: 3px 13px; border-radius: 14px; }
+.bottom-nav .nav-icon { display: inline-flex; padding: 4px 12px; border-radius: 13px; }
 .bottom-nav .nav-icon svg { width: 23px; height: 23px; }
 .bottom-nav button.active { color: var(--teal-deep); }
-.bottom-nav button.active .nav-icon { background: var(--tint); }
+.bottom-nav button.active .nav-icon { background: var(--teal); color: #fff; box-shadow: 0 6px 14px rgba(43, 167, 155, .35); }
 .nav-badge {
   position: absolute; top: 0; right: calc(50% - 21px); min-width: 18px; height: 18px; padding: 0 4px;
   border-radius: 99px; background: var(--pink); color: #fff; font-size: 10.5px; font-weight: 800;
@@ -410,7 +431,7 @@ details.card summary { font-family: "Baloo 2", sans-serif; font-weight: 700; cur
 .modal-card .section-head { margin-top: 0; }
 
 @media (min-width: 768px) {
-  .hero-pose { width: 172px; }
+  .hero-pose { max-width: 260px; }
   .hero-greet { font-size: 31px; }
   .modal { align-items: center; }
   .modal-card { border-radius: 26px; }

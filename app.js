@@ -349,14 +349,14 @@
     });
     // Hero poster: hitung mundur ke deadline terdekat
     if (state.offline) {
-      $("hero-days").textContent = "OFFLINE";
+      $("hero-days").textContent = "Offline";
       $("greeting-sub").textContent = "Mode offline — menampilkan data terakhir yang tersimpan di perangkat ini.";
     } else if (upcoming.length) {
       var near = upcoming[0];
-      $("hero-days").textContent = near.n === 0 ? "HARI INI" : near.n + " HARI";
-      $("greeting-sub").textContent = "sampai deadline terdekat — " + near.title + " (" + fmtDate(near.date) + ")";
+      $("hero-days").textContent = near.n === 0 ? "Hari Ini" : near.n + " Hari Lagi";
+      $("greeting-sub").textContent = near.title + " • " + fmtDate(near.date);
     } else {
-      $("hero-days").textContent = "AMAN";
+      $("hero-days").textContent = "Aman";
       $("greeting-sub").textContent = "Tidak ada deadline terbuka. Santai dulu.";
     }
     // Fokus Hari Ini: antrean user + deadline dengan sisa <=7 hari (termasuk yang terlambat)
@@ -365,24 +365,23 @@
     state.deadlines.forEach(function (d) { if (d.done) return; var n = daysLeft(d.date); if (n !== null && n <= 7) focus.push({ title: d.title, sub: d.time_label || "", projectId: null, handler: null, n: n }); });
     focus.sort(function (a, b) { return a.n - b.n; });
     focus = focus.slice(0, 5);
-    $("hero-sticker-num").textContent = focus.length;
-    $("hero-sticker").classList.toggle("hidden", focus.length === 0);
-    $("fokus-count").textContent = focus.length ? focus.length + " tugas" : "";
+    $("hero-sticker").classList.add("hidden");
+    $("fokus-count").textContent = focus.length ? focus.length + " aktivitas untuk diselesaikan" : "";
     $("fokus-list").innerHTML = focus.map(function (f) {
-      var dayNum = f.n < 0 ? Math.abs(f.n) : f.n;
-      var dayLbl = f.n < 0 ? "hari lewat" : f.n === 0 ? "hari ini" : "hari";
+      var dayPhrase = f.n < 0 ? Math.abs(f.n) + " hari lewat" : f.n === 0 ? "hari ini" : f.n === 1 ? "besok" : f.n + " hari lagi";
+      var meta = (f.sub ? esc(f.sub) + " • " : "") + '<span class="' + (f.n < 0 ? "late-text" : "") + '">' + dayPhrase + "</span>";
       return '<div class="item focus-card"' + (f.projectId ? ' data-open="' + f.projectId + '"' : "") + '><span class="focus-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21.5v-17"/><path d="M6 5.2 18.5 8.2 6 11.2z"/></svg></span><div class="focus-main"><h3>' + esc(f.title) + "</h3>" +
-        (f.sub ? '<p class="muted small">' + esc(f.sub) + "</p>" : "") +
+        '<p class="muted small focus-meta">' + meta + "</p>" +
         (f.handler ? '<span class="badge' + (f.handler === "user" ? " handler-user" : "") + '">' + esc(f.handler === "user" ? "giliranmu" : f.handler) + "</span>" : "") +
-        '</div><div class="day-box' + (f.n < 0 ? " late" : "") + '"><b>' + dayNum + "</b><span>" + dayLbl + "</span></div></div>";
+        '</div><span class="focus-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>';
     }).join("") || emptyState("Tidak ada tugas mendesak hari ini.");
     var doneCount = state.items.filter(function (i) { return state.checks[i.id]; }).length;
     var ICO_HOUR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8.2 3.5c0 5 3.8 6 3.8 8.5s-3.8 3-3.8 8.5"/><path d="M15.8 3.5c0 5-3.8 6-3.8 8.5s3.8 3 3.8 8.5"/></svg>';
     var ICO_SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 18.8 5.7v5.4c0 4.5-2.9 7.6-6.8 9.7-3.9-2.1-6.8-5.2-6.8-9.7V5.7z"/><path d="M9.1 11.7l2.1 2.1 4-4.1"/></svg>';
     var ICO_SHIELDS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.4" cy="12" r="3.9"/><circle cx="17.6" cy="12" r="3.9"/><circle cx="12" cy="12" r="3.9"/></svg>';
     $("summary").innerHTML =
-      box(lateCount, "Terlambat", lateCount > 0 ? " late" : "", ICO_HOUR) + box(doneCount, "Selesai hari ini", "", ICO_SHIELD) + box(queue.length, "Antrean", "", ICO_SHIELDS);
-    function box(v, l, cls, ico) { return '<div class="summary-box' + cls + '"><span class="sb-ico">' + ico + "</span><b>" + esc(v) + "</b><span>" + esc(l) + "</span></div>"; }
+      box(lateCount, "Terlambat", "perlu diurus", lateCount > 0 ? " late" : "", ICO_HOUR) + box(doneCount, "Selesai hari ini", "sudah kelar", "", ICO_SHIELD) + box(queue.length, "Antrean projek", "menunggu", "", ICO_SHIELDS);
+    function box(v, l, sub, cls, ico) { return '<div class="summary-box' + cls + '"><span class="sb-ico">' + ico + '</span><b>' + esc(v) + '</b><span class="sb-label">' + esc(l) + '</span><span class="sb-sub">' + esc(sub) + "</span></div>"; }
     $("menu-checklist-sub").textContent = doneCount + "/" + state.items.length + " selesai hari ini";
     $("menu-deadline-sub").textContent = state.deadlines.filter(function (d) { return !d.done; }).length + " deadline terbuka";
     $("menu-claims-sub").textContent = state.claims.filter(function (c) { return c.status === "cek"; }).length + " perlu dicek";
