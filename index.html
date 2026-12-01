@@ -119,9 +119,20 @@
         <button type="button" class="chip" data-af="urgent">Urgent</button>
         <button type="button" class="chip" data-af="giliranmu">Giliranmu</button>
         <button type="button" class="chip" data-af="thorfinn">Thorfinn</button>
+        <button type="button" class="chip chip-live" id="chip-live"><span class="live-dot"></span>Antrean Berlangsung</button>
       </div>
       <div id="antrean-list" class="stack"></div>
       <div class="giant-num" id="antrean-giant" aria-hidden="true"></div>
+    </div>
+
+    <!-- ANTREAN BERLANGSUNG (sub-view) -->
+    <div id="view-berlangsung" class="view-panel hidden">
+      <div class="section-head"><button class="back-btn" data-goto="antrean" type="button">&#8592;</button><h3>Antrean Berlangsung</h3></div>
+      <div id="live-summary" class="summary-grid"></div>
+      <div class="section-head"><h3>Giliranmu</h3><span class="muted small" id="live-user-count"></span></div>
+      <div id="live-user-list" class="stack"></div>
+      <div class="section-head"><h3>Giliran Thorfinn</h3><span class="muted small" id="live-thorfinn-count"></span></div>
+      <div id="live-thorfinn-list" class="stack"></div>
     </div>
 
     <!-- GARAPAN -->

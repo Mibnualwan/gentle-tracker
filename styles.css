@@ -122,6 +122,9 @@ code{background:var(--surface2);padding:1px 6px;border-radius:6px;overflow-wrap:
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border-radius:999px;padding:8px 16px;min-height:38px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);color:var(--text);font-weight:600;font-size:.86rem}
 .chip.active{background:var(--aurora-rich);border-color:transparent;color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(124,147,224,.35)}
+.chip-live{border-color:#34BFA9;background:rgba(52,191,169,.12);color:#7FD8C8;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#34BFA9;flex:none;animation:livePulse 1.6s ease-in-out infinite}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
 .toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;max-width:100%;position:relative;z-index:1}
 .toolbar input{flex:1;margin-top:0;min-width:0;border-radius:999px;padding:11px 16px;background:rgba(255,255,255,.05)}
 .toolbar select{width:auto;max-width:100%;margin-top:0}

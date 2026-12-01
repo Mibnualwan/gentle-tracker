@@ -189,7 +189,7 @@
   }
 
   // ---------- NAVIGASI ----------
-  var ALL_VIEWS = ["beranda", "antrean", "garapan", "selesai", "deadlines", "checklist", "claims", "rejected", "detail", "profil", "notifikasi"];
+  var ALL_VIEWS = ["beranda", "antrean", "berlangsung", "garapan", "selesai", "deadlines", "checklist", "claims", "rejected", "detail", "profil", "notifikasi"];
   var MAIN_VIEWS = ["beranda", "antrean", "garapan", "selesai"];
   var scrollMem = {};
   var NAV_KEY = "gt-nav-v1";
@@ -236,7 +236,7 @@
   var bootDone = false;
   function renderAll() {
     var y = window.scrollY || 0;
-    renderBeranda(); renderAntrean(); renderGarapan(); renderSelesai();
+    renderBeranda(); renderAntrean(); renderBerlangsung(); renderGarapan(); renderSelesai();
     renderDeadlines(); renderChecklist(); renderClaims(); renderRejected();
     if (state.view === "detail" && state.detailId) renderDetail(state.detailId);
     if (!bootDone) {
@@ -437,6 +437,36 @@
     });
     $("antrean-list").innerHTML = html || emptyState("Antrean kosong — semua sudah beres atau sedang digarap Thorfinn.");
   }
+  // Antrean Berlangsung: antrean live saat ini — giliran user yang mendesak/baru masuk
+  // + semua garapan aktif Thorfinn, urut prioritas deadline. Selesai otomatis hilang.
+  function renderBerlangsung() {
+    var weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+    var mine = state.projects.filter(function (p) {
+      if (!isQueue(p)) return false;
+      var n = daysLeft(p.deadline_date);
+      if (n !== null && n <= 7) return true;
+      return p.created_at && new Date(p.created_at).getTime() >= weekAgo;
+    }).sort(byPriority);
+    var thorf = state.projects.filter(function (p) {
+      return p.handler === "thorfinn" && p.category !== "selesai";
+    }).sort(byPriority);
+    var urgent = state.projects.filter(function (p) {
+      if (p.category === "selesai") return false;
+      var n = daysLeft(p.deadline_date);
+      return n !== null && n <= 3;
+    }).length;
+    function lbox(v, l) { return '<div class="summary-box"><b>' + esc(v) + "</b><span>" + esc(l) + "</span></div>"; }
+    $("live-summary").innerHTML = lbox(mine.length, "Giliranmu") + lbox(thorf.length, "Giliran Thorfinn") + lbox(urgent, "Deadline \u22643 hari");
+    $("live-user-count").textContent = mine.length ? mine.length + " project" : "";
+    $("live-thorfinn-count").textContent = thorf.length ? thorf.length + " project" : "";
+    var CAP = 8;
+    var userHtml = mine.slice(0, CAP).map(function (p) { return projectCard(p, { note: true, arrow: true, link: true, added: true }); }).join("");
+    if (mine.length > CAP) userHtml += '<p class="muted small center">+ ' + (mine.length - CAP) + " lainnya — lihat halaman Antrean</p>";
+    $("live-user-list").innerHTML = userHtml || emptyState("Tidak ada antreanmu yang sedang berlangsung.");
+    var thorfHtml = thorf.slice(0, CAP).map(function (p) { return projectCard(p, { note: true, arrow: true, link: true }); }).join("");
+    if (thorf.length > CAP) thorfHtml += '<p class="muted small center">+ ' + (thorf.length - CAP) + " lainnya — lihat filter Thorfinn di Garapan</p>";
+    $("live-thorfinn-list").innerHTML = thorfHtml || emptyState("Tidak ada garapan Thorfinn yang sedang berjalan.");
+  }
   function renderGarapan() {
     var q = ($("project-search").value || "").toLowerCase();
     var f = state.garapanFilter;
@@ -636,6 +666,7 @@
   $("antrean-search").addEventListener("input", function () { state.antreanQuery = this.value.toLowerCase(); renderAntrean(); });
   document.querySelectorAll("#antrean-chips .chip").forEach(function (c) {
     c.addEventListener("click", function () {
+      if (!c.getAttribute("data-af")) { showView("berlangsung"); return; }
       state.antreanFilter = c.getAttribute("data-af");
       document.querySelectorAll("#antrean-chips .chip").forEach(function (x) { x.classList.toggle("active", x === c); });
       renderAntrean();
