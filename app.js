@@ -676,6 +676,10 @@
       return true;
     }).sort(baruMode ? byUpdated : byPriority);
     $("garapan-sub").textContent = list.length + (f === "selesai" ? " project selesai" : " project aktif");
+    var gLabels = { aktif: "Aktif", thorfinn: "Thorfinn", giliranmu: "Giliranmu", lama: "Lama", baru: "Baru", parkir: "Parkir", menunggu: "Menunggu Hasil", selesai: "Selesai" };
+    $("gfilter-badge").classList.toggle("hidden", !f);
+    $("gfilter-active").classList.toggle("hidden", !f);
+    if (f) $("gfilter-active-name").textContent = gLabels[f] || f;
     $("garapan-giant").textContent = list.length;
     $("garapan-list").innerHTML = list.map(function (p) { return projectCard(p, { note: true, updated: baruMode, bigbal: true }); }).join("") ||
       emptyState(baruMode ? "Belum ada airdrop baru yang belum digarap." : "Tidak ada project yang cocok.");
@@ -871,8 +875,15 @@
     c.addEventListener("click", function () {
       state.garapanFilter = c.getAttribute("data-gf");
       document.querySelectorAll("#garapan-chips .chip").forEach(function (x) { x.classList.toggle("active", x === c); });
+      $("gfilter-panel").classList.add("hidden");
       renderGarapan();
     });
+  });
+  $("gfilter-btn").addEventListener("click", function () { $("gfilter-panel").classList.toggle("hidden"); });
+  $("gfilter-clear").addEventListener("click", function () {
+    state.garapanFilter = "";
+    document.querySelectorAll("#garapan-chips .chip").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-gf") === ""); });
+    renderGarapan();
   });
   $("rejected-search").addEventListener("input", renderRejected);
   $("deadline-form").addEventListener("submit", function (e) {

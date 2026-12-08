@@ -174,19 +174,25 @@
     <!-- GARAPAN -->
     <div id="view-garapan" class="view-panel hidden">
       <div class="view-head"><h2>Garapan</h2><p id="garapan-sub">Project aktif</p></div>
-      <div class="toolbar">
+      <div class="toolbar filter-toolbar">
         <input type="search" id="project-search" placeholder="&#128269; Cari project">
+        <button type="button" id="gfilter-btn" aria-label="Filter garapan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#04222B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.2V19l-3.6-2v-4.8L4 5z"/></svg><span id="gfilter-badge" class="hidden">1</span></button>
       </div>
-      <div class="chips" id="garapan-chips">
-        <button type="button" class="chip active" data-gf="">Semua</button>
-        <button type="button" class="chip" data-gf="aktif">Aktif</button>
-        <button type="button" class="chip" data-gf="thorfinn">Thorfinn</button>
-        <button type="button" class="chip" data-gf="giliranmu">Giliranmu</button>
-        <button type="button" class="chip" data-gf="lama">Lama</button>
-        <button type="button" class="chip" data-gf="baru">Baru</button>
-        <button type="button" class="chip" data-gf="parkir">Parkir</button>
-        <button type="button" class="chip" data-gf="menunggu">Menunggu Hasil</button>
-        <button type="button" class="chip" data-gf="selesai">Selesai</button>
+      <div id="gfilter-active" class="filter-active hidden"><span>Menampilkan:</span><span class="activechip" id="gfilter-active-name">Semua</span><button type="button" id="gfilter-clear" aria-label="Hapus filter">&#10005;</button></div>
+      <div id="gfilter-panel" class="filter-panel hidden">
+        <h4>Filter Garapan</h4>
+        <p class="muted small">Ketuk satu untuk menyaring daftar garapan.</p>
+        <div class="chips" id="garapan-chips">
+          <button type="button" class="chip active" data-gf="">Semua</button>
+          <button type="button" class="chip" data-gf="aktif">Aktif</button>
+          <button type="button" class="chip" data-gf="thorfinn">Thorfinn</button>
+          <button type="button" class="chip" data-gf="giliranmu">Giliranmu</button>
+          <button type="button" class="chip" data-gf="lama">Lama</button>
+          <button type="button" class="chip" data-gf="baru">Baru</button>
+          <button type="button" class="chip" data-gf="parkir">Parkir</button>
+          <button type="button" class="chip chip-need" data-gf="menunggu">Menunggu Hasil</button>
+          <button type="button" class="chip" data-gf="selesai">Selesai</button>
+        </div>
       </div>
       <div id="garapan-list" class="stack"></div>
       <div class="giant-num" id="garapan-giant" aria-hidden="true"></div>
