@@ -189,7 +189,7 @@
   }
 
   // ---------- NAVIGASI ----------
-  var ALL_VIEWS = ["beranda", "antrean", "berlangsung", "garapan", "selesai", "deadlines", "checklist", "claims", "rejected", "detail", "profil", "notifikasi"];
+  var ALL_VIEWS = ["beranda", "antrean", "berlangsung", "garapan", "selesai", "deadlines", "checklist", "claims", "rejected", "detail", "profil", "notifikasi", "kalender", "baru"];
   var MAIN_VIEWS = ["beranda", "antrean", "garapan", "selesai"];
   var scrollMem = {};
   var NAV_KEY = "gt-nav-v1";
@@ -237,7 +237,7 @@
   function renderAll() {
     var y = window.scrollY || 0;
     renderBeranda(); renderAntrean(); renderBerlangsung(); renderGarapan(); renderSelesai();
-    renderDeadlines(); renderChecklist(); renderClaims(); renderRejected();
+    renderDeadlines(); renderChecklist(); renderClaims(); renderRejected(); renderKalender(); renderBaru();
     if (state.view === "detail" && state.detailId) renderDetail(state.detailId);
     if (!bootDone) {
       bootDone = true;
@@ -513,10 +513,10 @@
       pbox(state.claims.length, "Klaim dicek");
     function pbox(v, l) { return '<div class="summary-box"><b>' + esc(v) + "</b><span>" + esc(l) + "</span></div>"; }
     function box(v, l, cls) { return '<div class="summary-box' + cls + '"><b>' + esc(v) + "</b><span>" + esc(l) + "</span></div>"; }
-    $("menu-checklist-sub").textContent = doneCount + "/" + state.items.length + " selesai hari ini";
-    $("menu-deadline-sub").textContent = state.deadlines.filter(function (d) { return !d.done; }).length + " deadline terbuka";
-    $("menu-claims-sub").textContent = state.claims.filter(function (c) { return c.status === "cek"; }).length + " perlu dicek";
-    $("menu-rejected-sub").textContent = state.rejected.length + " entri dibuang";
+    $("menu-kalender-sub").textContent = BULAN_ID[now.getMonth()] + " " + now.getFullYear();
+    var weekAgoMs = Date.now() - 7 * 24 * 3600 * 1000;
+    $("menu-baru-sub").textContent = state.projects.filter(function (p) { return p.created_at && new Date(p.created_at).getTime() >= weekAgoMs; }).length + " project baru";
+    $("menu-klaimbuka-sub").textContent = state.claims.filter(function (c) { return c.status === "cek"; }).length + " klaim perlu dicek";
   }
   $("giliran-open").addEventListener("click", function () {
     var list = giliranList(); if (!list.length) return;
@@ -530,6 +530,59 @@
   $("rot-card").addEventListener("click", function () {
     var id = $("rot-card").getAttribute("data-rotid");
     if (id) openDetail(Number(id));
+  });
+
+  // ---------- KALENDER DEADLINE + BARU MINGGU INI (v37) ----------
+  var kalCursor = null, kalSel = null;
+  function kalMerged() {
+    var map = {};
+    state.deadlines.forEach(function (d) { if (!d.done) (map[d.date] = map[d.date] || []).push({ title: d.title }); });
+    state.projects.forEach(function (p) { if (p.deadline_date && p.category !== "selesai") (map[p.deadline_date] = map[p.deadline_date] || []).push({ title: p.name, id: p.id }); });
+    return map;
+  }
+  function renderKalender() {
+    var grid = $("kal-grid"); if (!grid) return;
+    var now = jakartaNow();
+    if (!kalCursor) kalCursor = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (!kalSel) kalSel = jakartaToday();
+    var y = kalCursor.getFullYear(), mo = kalCursor.getMonth();
+    $("kal-title").textContent = BULAN_ID[mo] + " " + y;
+    var firstDow = new Date(y, mo, 1).getDay();
+    var daysIn = new Date(y, mo + 1, 0).getDate();
+    var todayStr = jakartaToday();
+    var map = kalMerged();
+    var html = "";
+    for (var i = 0; i < firstDow; i++) html += '<div class="kal-day dim"></div>';
+    for (var d = 1; d <= daysIn; d++) {
+      var ds = y + "-" + (mo + 1 < 10 ? "0" : "") + (mo + 1) + "-" + (d < 10 ? "0" : "") + d;
+      var cls = "kal-day" + (ds === todayStr ? " today" : "") + (ds === kalSel ? " sel" : "");
+      html += '<div class="' + cls + '" data-kalday="' + ds + '">' + d + (map[ds] ? '<span class="kal-dot"></span>' : "") + "</div>";
+    }
+    grid.innerHTML = html;
+    grid.querySelectorAll("[data-kalday]").forEach(function (el) {
+      el.addEventListener("click", function () { kalSel = el.getAttribute("data-kalday"); renderKalender(); });
+    });
+    var items = map[kalSel] || [];
+    var dd = new Date(kalSel + "T00:00:00");
+    $("kal-list-title").textContent = "Deadline — " + HARI_ID[dd.getDay()] + " " + dd.getDate() + " " + BULAN_ID[dd.getMonth()];
+    $("kal-list").innerHTML = items.map(function (m) {
+      return '<div class="item focus-card"' + (m.id ? ' data-open="' + m.id + '"' : "") + '><div class="focus-main"><h3>' + esc(m.title) + '</h3><p class="muted small">Tutup ' + fmtDate(kalSel) + "</p></div></div>";
+    }).join("") || emptyState("Tidak ada deadline di tanggal ini.");
+  }
+  function renderBaru() {
+    var weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+    var list = state.projects.filter(function (p) { return p.created_at && new Date(p.created_at).getTime() >= weekAgo; })
+      .sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
+    $("baru-sub").textContent = list.length + " project masuk dalam 7 hari terakhir";
+    $("baru-list").innerHTML = list.map(function (p) { return projectCard(p, { note: true, arrow: true, link: true, added: true }); }).join("") || emptyState("Belum ada project baru minggu ini.");
+  }
+  $("kal-prev").addEventListener("click", function () { kalCursor = new Date(kalCursor.getFullYear(), kalCursor.getMonth() - 1, 1); renderKalender(); });
+  $("kal-next").addEventListener("click", function () { kalCursor = new Date(kalCursor.getFullYear(), kalCursor.getMonth() + 1, 1); renderKalender(); });
+  $("menu-random").addEventListener("click", function () {
+    var q = state.projects.filter(isQueue);
+    if (!q.length) return;
+    var p = q[Math.floor(Math.random() * q.length)];
+    openDetail(p.id);
   });
   function renderAntrean() {
     var all = state.projects.filter(function (p) { return p.category === "baru" || p.category === "antrean"; });
