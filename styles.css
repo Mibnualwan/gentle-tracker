@@ -1,4 +1,7 @@
 /* Gentle Tracker — POSTER theme (Anton + Montserrat), dark aurora glass — desain mockup user 27 Nov 2026 */
+@font-face{font-family:"Anton";src:url("./assets/anton.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Montserrat";src:url("./assets/montserrat.woff2") format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"Fraunces";src:url("./assets/fraunces.woff2") format("woff2");font-weight:400 900;font-display:swap}
 :root{
   color-scheme:dark;
   --bg:#040E10; --surface:rgba(23,38,43,.85); --surface2:rgba(34,45,51,.88); --text:#F4F7FA; --muted:#96ABA6;
@@ -278,3 +281,61 @@ details.card summary{cursor:pointer;font-weight:600}
 .pcard-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;align-items:center}
 .pcard-foot{display:flex;align-items:center;margin-top:10px}
 .pcard-foot .pcard-arrow{margin-left:auto;width:34px;height:34px;min-height:34px;font-size:.95rem}
+
+/* ===== BERANDA BARU v36 (desain gabungan A+B, disetujui user 8 Des 2026) ===== */
+.home-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:4px 0 12px}
+.home-date{margin:0;font-size:.78rem;color:var(--muted)}
+.home-greet{font-family:var(--font-display);font-weight:400;font-size:1.55rem;letter-spacing:.03em;text-transform:uppercase;margin:2px 0 0;line-height:1.1}
+.home-today-chip{flex:none;background:var(--danger-bg);border:1px solid rgba(252,122,158,.5);color:#FFB3C2;font-size:.72rem;font-weight:700;border-radius:10px;padding:5px 9px;text-align:center}
+.giliran-card{position:relative;overflow:hidden;border-radius:18px;padding:14px;background:linear-gradient(120deg,#123B4F,#3A2B5C);box-shadow:var(--shadow)}
+.giliran-avatar{position:absolute;right:10px;top:12px;width:72px;height:72px;object-fit:cover;border-radius:50%;border:3px solid rgba(255,255,255,.85);box-shadow:0 6px 18px rgba(0,0,0,.45);animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.giliran-label{margin:0;font-size:.66rem;letter-spacing:.14em;font-weight:700;color:#FFD97A;text-transform:uppercase}
+.giliran-title{font-family:var(--font-display);font-weight:400;font-size:1.22rem;letter-spacing:.02em;text-transform:uppercase;margin:5px 0 0;max-width:72%;line-height:1.15;color:#fff}
+.giliran-sub{margin:4px 0 0;font-size:.8rem;font-weight:600;color:#FFB3C2;max-width:72%}
+.giliran-btns{display:flex;gap:8px;margin-top:12px;max-width:78%}
+.giliran-open{flex:1;background:var(--aurora);color:#04222B;font-weight:800;border:none;border-radius:10px;min-height:38px}
+.giliran-skip{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;min-height:38px}
+.cd-card{margin-top:10px;background:var(--surface);border:1px solid rgba(255,217,122,.35);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.cd-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cd-label{font-size:.66rem;letter-spacing:.14em;font-weight:700;color:var(--muted);text-transform:uppercase}
+.cd-name{font-size:.78rem;color:var(--text);text-align:right;overflow-wrap:anywhere}
+.cd-timer{font-family:var(--font-display);font-size:2rem;color:#FFD97A;letter-spacing:.04em;margin-top:3px;line-height:1.05}
+.cd-sub{margin:3px 0 0;font-size:.76rem;font-weight:600;color:#FFD97A}
+.rot-card{margin-top:10px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);cursor:pointer}
+.rot-top{display:flex;justify-content:space-between;align-items:center}
+.rot-label{font-size:.66rem;letter-spacing:.14em;font-weight:700;color:var(--muted);text-transform:uppercase}
+.rot-hint{font-size:.68rem;color:var(--muted)}
+.rot-body{margin-top:6px;min-height:52px}
+.rot-body.rot-in{animation:rotIn .45s ease}
+@keyframes rotIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.rot-title{font-family:var(--font-display);font-weight:400;font-size:1.02rem;letter-spacing:.02em;text-transform:uppercase;margin:0;color:#fff;overflow-wrap:anywhere}
+.rot-sub{margin:3px 0 0;font-size:.78rem;color:var(--muted)}
+.rot-bar-wrap{height:3px;background:rgba(140,220,200,.15);border-radius:2px;overflow:hidden;margin-top:8px}
+.rot-bar{height:100%;width:0;background:var(--aurora)}
+.rot-foot{display:flex;justify-content:space-between;align-items:center;margin-top:7px}
+.rot-dots{display:flex;gap:5px}
+.rot-dot{width:14px;height:4px;border-radius:2px;background:rgba(140,220,200,.3)}
+.rot-dot.on{background:var(--teal)}
+.rot-count{font-size:.68rem;color:var(--muted)}
+.rut-row{display:flex;justify-content:space-between;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 10px;box-shadow:var(--shadow)}
+.rut-item{flex:1;text-align:center;font-size:.68rem;font-weight:600;color:var(--text)}
+.rut-circle{width:36px;height:36px;border-radius:50%;border:1px solid rgba(140,220,200,.4);margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:.95rem;color:var(--text)}
+.rut-circle.done{background:rgba(52,196,187,.22);border-color:#34C4BB;color:#58EEC9}
+.rut-circle.warn{border-color:#FFD97A;color:#FFD97A;animation:rutPulse 1.6s infinite}
+.rut-circle.time{font-size:.56rem;font-weight:700;color:var(--muted)}
+@keyframes rutPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.home-stats{grid-template-columns:repeat(4,1fr);margin-top:12px}
+.home-stats .summary-box b{font-size:1.45rem}
+.home-stats .summary-box span{font-size:.62rem}
+.week-title{font-family:"Fraunces",serif !important;text-transform:none !important;letter-spacing:0 !important;font-size:1.12rem !important}
+.week-row{display:flex;gap:8px}
+.week-card{flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--teal);border-radius:12px;padding:9px;box-shadow:var(--shadow)}
+.week-card.wk-amber{border-top-color:#FFD97A}
+.week-card.wk-teal{border-top-color:#58EEC9}
+.week-card.wk-blue{border-top-color:#8FB8EC}
+.week-day{font-family:"Fraunces",serif;font-weight:700;font-size:.95rem;color:#fff}
+.week-card.wk-amber .week-day{color:#FFD97A}
+.week-card.wk-teal .week-day{color:#58EEC9}
+.week-card.wk-blue .week-day{color:#8FB8EC}
+.week-items{font-family:"Fraunces",serif;font-size:.72rem;line-height:1.55;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}

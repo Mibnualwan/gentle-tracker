@@ -9,8 +9,6 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -84,21 +82,48 @@
   <main class="main">
     <!-- BERANDA -->
     <div id="view-beranda" class="view-panel">
-      <div class="hero-card">
-        <p class="hero-greet" id="greeting-text">Halo!</p>
-        <div class="hero-days" id="hero-days">—</div>
-        <div class="hero-dl hidden" id="hero-dl">
-          <p class="hero-dl-label">Deadline terdekat</p>
-          <p class="hero-dl-name" id="hero-dl-name">—</p>
-          <span class="hero-dl-chip" id="hero-dl-chip">—</span>
+      <div class="home-head">
+        <div>
+          <p class="home-date" id="greeting-date">—</p>
+          <h2 class="home-greet" id="greeting-text">Halo!</h2>
         </div>
-        <p class="hero-caption" id="greeting-sub">Ringkasan garapanmu hari ini.</p>
-        <div class="hero-sticker" id="hero-sticker"><b id="hero-sticker-num">0</b><span>tugas hari ini</span></div>
+        <span class="home-today-chip" id="home-today-chip">0 tugas hari ini</span>
       </div>
-      <div id="summary" class="summary-grid"></div>
 
-      <div class="section-head"><h3>Fokus Hari Ini</h3><span class="muted small" id="fokus-count"></span></div>
-      <div id="fokus-list" class="stack"></div>
+      <div class="giliran-card" id="giliran-card">
+        <img class="giliran-avatar" src="./assets/avatar-pixel.webp" alt="Thorfinn">
+        <p class="giliran-label">&#9733; Giliranmu — paling mendesak</p>
+        <h3 class="giliran-title" id="giliran-title">—</h3>
+        <p class="giliran-sub" id="giliran-sub">—</p>
+        <div class="giliran-btns">
+          <button type="button" class="giliran-open" id="giliran-open">Buka quest</button>
+          <button type="button" class="giliran-skip" id="giliran-skip">Nanti</button>
+        </div>
+      </div>
+
+      <div class="cd-card" id="cd-card">
+        <div class="cd-top"><span class="cd-label">Deadline terdekat</span><span class="cd-name" id="cd-name">—</span></div>
+        <div class="cd-timer" id="cd-timer">-- : -- : --</div>
+        <p class="cd-sub" id="cd-sub">—</p>
+      </div>
+
+      <div class="rot-card" id="rot-card">
+        <div class="rot-top"><span class="rot-label">Antrean berikutnya</span><span class="rot-hint">ketuk untuk detail</span></div>
+        <div class="rot-body" id="rot-body">
+          <h3 class="rot-title" id="rot-title">—</h3>
+          <p class="rot-sub" id="rot-sub">—</p>
+        </div>
+        <div class="rot-bar-wrap"><div class="rot-bar" id="rot-bar"></div></div>
+        <div class="rot-foot"><div class="rot-dots" id="rot-dots"></div><span class="rot-count" id="rot-count"></span></div>
+      </div>
+
+      <div class="section-head"><h3>Rutinitas Hari Ini</h3></div>
+      <div class="rut-row" id="rut-row"></div>
+
+      <div id="summary" class="summary-grid home-stats"></div>
+
+      <div class="section-head"><h3 class="week-title">Selanjutnya Minggu Ini</h3></div>
+      <div class="week-row" id="week-row"></div>
 
       <div class="section-head"><h3>Menu Lainnya</h3></div>
       <div class="menu-grid">

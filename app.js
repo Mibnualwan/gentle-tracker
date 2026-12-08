@@ -335,60 +335,166 @@
     var foot = (arrow || linkBtn) ? '<div class="pcard-foot">' + linkBtn + arrow + "</div>" : "";
     return '<div class="pcard" data-open="' + p.id + '"><h3 class="pcard-title">' + esc(p.name) + '</h3><div class="pcard-badges">' + badges + chip + "</div>" + noteHtml + foot + "</div>";
   }
+  // ---------- BERANDA BARU (v36 — desain gabungan disetujui user 8 Des 2026) ----------
+  var giliranIdx = 0, rotIdx = 0, rotTimer = null, cdTimer = null, cdTarget = null;
+  var HARI_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  var BULAN_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  function dlWhen(n, dateStr) {
+    if (n === 0) return "Tutup hari ini — " + fmtDate(dateStr);
+    if (n === 1) return "Tutup besok — " + fmtDate(dateStr);
+    return "Tutup " + fmtDate(dateStr) + " (" + n + " hari lagi)";
+  }
+  function cdTargetFor(m) {
+    var hm = /(\d{1,2})[:.](\d{2})/.exec(m.time_label || "");
+    var t = new Date(m.date + "T00:00:00+07:00");
+    t.setHours(hm ? Number(hm[1]) : 23, hm ? Number(hm[2]) : 59, 59, 0);
+    return t;
+  }
+  function cdTick() {
+    var el = $("cd-timer"); if (!el || !cdTarget) return;
+    var ms = cdTarget.getTime() - Date.now();
+    if (ms <= 0) { el.textContent = "SUDAH TIBA"; return; }
+    var s = Math.floor(ms / 1000), dd = Math.floor(s / 86400); s -= dd * 86400;
+    var hh = Math.floor(s / 3600); s -= hh * 3600;
+    var mm = Math.floor(s / 60), ss = s - mm * 60;
+    function p2(x) { return (x < 10 ? "0" : "") + x; }
+    el.textContent = (dd > 0 ? dd + " hari " : "") + p2(hh) + " : " + p2(mm) + " : " + p2(ss);
+  }
+  function giliranList() {
+    return state.projects.filter(function (p) {
+      if (!isQueue(p)) return false;
+      var n = daysLeft(p.deadline_date);
+      return n !== null && n >= 0 && n <= 3;
+    }).sort(byPriority);
+  }
+  function giliranShow() {
+    var list = giliranList();
+    if (!list.length) {
+      $("giliran-title").textContent = "Tidak ada yang mendesak";
+      $("giliran-sub").textContent = "Tidak ada antreanmu yang tutup dalam 3 hari ke depan. Santai dulu.";
+      $("giliran-open").classList.add("hidden");
+      $("giliran-skip").classList.add("hidden");
+      return;
+    }
+    if (giliranIdx >= list.length) giliranIdx = 0;
+    var p = list[giliranIdx], n = daysLeft(p.deadline_date);
+    $("giliran-title").textContent = p.name;
+    $("giliran-sub").textContent = dlWhen(n, p.deadline_date) + (list.length > 1 ? " · " + list.length + " item mendesak" : "");
+    $("giliran-open").classList.remove("hidden");
+    $("giliran-open").textContent = p.link ? "Buka quest" : "Lihat detail";
+    $("giliran-skip").classList.toggle("hidden", list.length < 2);
+  }
+  function rotItems() {
+    return state.projects.filter(function (p) {
+      if (p.category === "selesai" || p.category === "parkir") return false;
+      if (p.handler === "user" || p.handler === "campuran") return p.category === "baru" || p.category === "antrean";
+      if (p.handler === "thorfinn") return p.category === "baru" || p.category === "antrean" || p.category === "aktif";
+      return false;
+    }).sort(byPriority).slice(0, 8);
+  }
+  function rotShow() {
+    var list = rotItems(); if (!list.length) return;
+    if (rotIdx >= list.length) rotIdx = 0;
+    var p = list[rotIdx];
+    var body = $("rot-body"); if (!body) return;
+    body.classList.remove("rot-in"); void body.offsetWidth; body.classList.add("rot-in");
+    $("rot-title").textContent = (rotIdx + 1) + " · " + p.name;
+    var n = daysLeft(p.deadline_date);
+    var who = p.handler === "thorfinn" ? "Giliran Thorfinn" : "Giliranmu";
+    var when = n === null ? "tanpa deadline" : n < 0 ? "sudah lewat " + Math.abs(n) + " hari" : dlWhen(n, p.deadline_date).toLowerCase();
+    $("rot-sub").textContent = who + " · " + when;
+    $("rot-count").textContent = (rotIdx + 1) + " dari " + list.length + " antrean teratas";
+    $("rot-dots").innerHTML = list.map(function (_, i) { return '<span class="rot-dot' + (i === rotIdx ? " on" : "") + '"></span>'; }).join("");
+    var bar = $("rot-bar");
+    bar.style.transition = "none"; bar.style.width = "0%";
+    void bar.offsetWidth;
+    bar.style.transition = "width 4s linear"; bar.style.width = "100%";
+    $("rot-card").setAttribute("data-rotid", p.id);
+  }
+  function rotStart() {
+    if (rotTimer) clearInterval(rotTimer);
+    rotShow();
+    rotTimer = setInterval(function () {
+      if (state.view !== "beranda") return;
+      var list = rotItems(); if (!list.length) return;
+      rotIdx = (rotIdx + 1) % list.length; rotShow();
+    }, 4000);
+  }
   function renderBeranda() {
-    var h = jakartaNow().getHours();
+    var now = jakartaNow(), h = now.getHours();
     var greet = h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 19 ? "Selamat sore" : "Selamat malam";
     $("greeting-text").textContent = greet + ", gentle criminal";
+    $("greeting-date").textContent = HARI_ID[now.getDay()] + ", " + now.getDate() + " " + BULAN_ID[now.getMonth()] + " " + now.getFullYear();
     var queue = state.projects.filter(isQueue);
     var badge = $("badge-antrean");
     if (queue.length) { badge.textContent = queue.length > 99 ? "99+" : queue.length; badge.classList.remove("hidden"); } else { badge.classList.add("hidden"); }
     // Gabungan deadline: tabel deadlines (belum selesai) + deadline project (belum selesai)
     var merged = [];
-    state.deadlines.forEach(function (d) { if (!d.done) merged.push({ title: d.title, date: d.date }); });
-    state.projects.forEach(function (p) { if (p.deadline_date && p.category !== "selesai") merged.push({ title: p.name, date: p.deadline_date }); });
+    state.deadlines.forEach(function (d) { if (!d.done) merged.push({ title: d.title, date: d.date, time_label: d.time_label || null }); });
+    state.projects.forEach(function (p) { if (p.deadline_date && p.category !== "selesai") merged.push({ title: p.name, date: p.deadline_date, time_label: null }); });
     merged.forEach(function (m) { m.n = daysLeft(m.date); });
     var upcoming = merged.filter(function (m) { return m.n !== null && m.n >= 0; }).sort(function (a, b) { return a.n - b.n; });
     var lateCount = merged.filter(function (m) { return m.n !== null && m.n < 0; }).length;
-    // Hero poster: hitung mundur ke deadline terdekat
+    var todayCount = merged.filter(function (m) { return m.n === 0; }).length;
+    $("home-today-chip").textContent = todayCount ? todayCount + " tugas hari ini" : "Tidak ada deadline hari ini";
+    // Giliranmu — paling mendesak
+    giliranShow();
+    // Deadline terdekat — hitung mundur berjalan
+    if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+    cdTarget = null;
     if (state.offline) {
-      $("hero-days").textContent = "OFFLINE";
-      $("hero-dl").classList.add("hidden");
-      $("greeting-sub").classList.remove("hidden");
-      $("greeting-sub").textContent = "Mode offline — menampilkan data terakhir yang tersimpan di perangkat ini.";
+      $("cd-name").textContent = "Mode offline";
+      $("cd-timer").textContent = "-- : -- : --";
+      $("cd-sub").textContent = "Menampilkan data terakhir yang tersimpan di perangkat ini.";
     } else if (upcoming.length) {
       var near = upcoming[0];
-      $("hero-days").textContent = near.n === 0 ? "HARI INI" : near.n + " HARI";
-      $("hero-dl").classList.remove("hidden");
-      $("greeting-sub").classList.add("hidden");
-      $("hero-dl-name").textContent = near.title;
-      $("hero-dl-chip").textContent = near.n === 0 ? "Tutup hari ini" : "Tutup " + fmtDate(near.date);
+      cdTarget = cdTargetFor(near);
+      $("cd-name").textContent = near.title;
+      $("cd-sub").textContent = "Tutup " + fmtDate(near.date) + (near.time_label ? " · " + esc(near.time_label) : "");
+      cdTick(); cdTimer = setInterval(cdTick, 1000);
     } else {
-      $("hero-days").textContent = "AMAN";
-      $("hero-dl").classList.add("hidden");
-      $("greeting-sub").classList.remove("hidden");
-      $("greeting-sub").textContent = "Tidak ada deadline terbuka. Santai dulu.";
+      $("cd-name").textContent = "Tidak ada deadline";
+      $("cd-timer").textContent = "AMAN";
+      $("cd-sub").textContent = "Tidak ada deadline terbuka. Santai dulu.";
     }
-    // Fokus Hari Ini: antrean user + deadline dengan sisa <=7 hari (termasuk yang terlambat)
-    var focus = [];
-    queue.forEach(function (p) { var n = daysLeft(p.deadline_date); if (n !== null && n <= 7) focus.push({ title: p.name, sub: focusNote(p.note || ""), projectId: p.id, handler: p.handler, n: n }); });
-    state.deadlines.forEach(function (d) { if (d.done) return; var n = daysLeft(d.date); if (n !== null && n <= 7) focus.push({ title: d.title, sub: d.time_label || "", projectId: null, handler: null, n: n }); });
-    focus.sort(function (a, b) { return a.n - b.n; });
-    focus = focus.slice(0, 5);
-    $("hero-sticker-num").textContent = focus.length;
-    $("hero-sticker").classList.toggle("hidden", focus.length === 0);
-    $("fokus-count").textContent = focus.length ? focus.length + " tugas" : "";
-    $("fokus-list").innerHTML = focus.map(function (f) {
-      var dayNum = f.n < 0 ? Math.abs(f.n) : f.n;
-      var dayLbl = f.n < 0 ? "hari lewat" : f.n === 0 ? "hari ini" : "hari";
-      var meta = f.sub || "";
-      if (f.handler === "user") meta = meta ? meta + " · Giliranmu" : "Giliranmu";
-      return '<div class="item focus-card"' + (f.projectId ? ' data-open="' + f.projectId + '"' : "") + '><div class="focus-main"><h3>' + esc(f.title) + "</h3>" +
-        (meta ? '<p class="muted small">' + esc(meta) + "</p>" : "") +
-        '</div><div class="day-box' + (f.n < 0 ? " late" : "") + '"><b>' + dayNum + "</b><span>" + dayLbl + "</span></div></div>";
-    }).join("") || emptyState("Tidak ada tugas mendesak hari ini.");
+    // Antrean berikutnya — kartu berputar
+    rotStart();
+    // Rutinitas hari ini: status dari updated_at project (zona Jakarta) + check-in harian
+    var today = jakartaToday();
+    function jktDay(iso) { return iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) : ""; }
+    function proj(id) { return state.projects.filter(function (p) { return p.id === id; })[0]; }
+    function rutCircle(p, label, pendingLabel, warnPending) {
+      var done = p && jktDay(p.updated_at) === today;
+      var cls = done ? "rut-circle done" : warnPending ? "rut-circle warn" : "rut-circle time";
+      var txt = done ? "\u2713" : warnPending ? "!" : pendingLabel;
+      return '<div class="rut-item"><div class="' + cls + '">' + txt + '</div><span>' + label + "</span></div>";
+    }
     var doneCount = state.items.filter(function (i) { return state.checks[i.id]; }).length;
+    var chkDone = state.items.length > 0 && doneCount >= state.items.length;
+    $("rut-row").innerHTML =
+      rutCircle(proj(2), "Asentum", "07:46", false) +
+      rutCircle(proj(280), "SL Labs", "Harian", false) +
+      rutCircle(proj(3), "Syqora", "!", true) +
+      rutCircle(proj(7), "Qyro", "21:02", false) +
+      '<div class="rut-item"><div class="rut-circle' + (chkDone ? " done" : " time") + '">' + (chkDone ? "\u2713" : doneCount + "/" + state.items.length) + '</div><span>Check-in</span></div>';
+    // Statistik kecil: deadline <=3 hari / antrean Thorfinn / antreanmu / item mati
+    var near3 = merged.filter(function (m) { return m.n !== null && m.n >= 0 && m.n <= 3; }).length;
+    var thorfCount = state.projects.filter(function (p) { return p.handler === "thorfinn" && p.category !== "selesai"; }).length;
     $("summary").innerHTML =
-      box(lateCount, "Terlambat", lateCount > 0 ? " late" : "") + box(doneCount, "Selesai hari ini", "") + box(queue.length, "Antrean", "");
+      box(near3, "Deadline \u22643 hari", near3 > 0 ? " late" : "") + box(thorfCount, "Antrean Thorfinn", "") + box(queue.length, "Antreanmu", "") + box(lateCount, "Item mati", lateCount > 0 ? " late" : "");
+    // Selanjutnya minggu ini: kartu per hari (maks 3 hari), hanya deadline yang masih hidup
+    var byDay = {};
+    upcoming.forEach(function (m) { if (m.n >= 1 && m.n <= 7) { (byDay[m.date] = byDay[m.date] || []).push(m); } });
+    var dayKeys = Object.keys(byDay).sort().slice(0, 3);
+    $("week-row").innerHTML = dayKeys.map(function (ds) {
+      var d = new Date(ds + "T00:00:00"), n = daysLeft(ds);
+      var cls = n <= 1 ? "wk-amber" : n <= 3 ? "wk-teal" : "wk-blue";
+      var items = byDay[ds].slice(0, 3).map(function (m) {
+        var t = /(\d{1,2})[:.](\d{2})/.exec(m.time_label || "");
+        return esc((t ? t[1].replace(".", ":") + " " : "") + m.title);
+      }).join("<br>");
+      return '<div class="week-card ' + cls + '"><div class="week-day">' + HARI_ID[d.getDay()] + " " + d.getDate() + '</div><div class="week-items">' + items + "</div></div>";
+    }).join("") || emptyState("Tidak ada deadline dalam 7 hari ke depan.");
     // Notifikasi: deadline terlambat + <=3 hari ke depan
     var notifs = merged.filter(function (m) { return m.n !== null && m.n <= 3; }).sort(function (a, b) { return a.n - b.n; });
     var nb = $("notif-badge");
@@ -412,6 +518,19 @@
     $("menu-claims-sub").textContent = state.claims.filter(function (c) { return c.status === "cek"; }).length + " perlu dicek";
     $("menu-rejected-sub").textContent = state.rejected.length + " entri dibuang";
   }
+  $("giliran-open").addEventListener("click", function () {
+    var list = giliranList(); if (!list.length) return;
+    var p = list[giliranIdx % list.length];
+    if (p.link) window.open(p.link, "_blank"); else openDetail(p.id);
+  });
+  $("giliran-skip").addEventListener("click", function () {
+    var list = giliranList(); if (list.length < 2) return;
+    giliranIdx = (giliranIdx + 1) % list.length; giliranShow();
+  });
+  $("rot-card").addEventListener("click", function () {
+    var id = $("rot-card").getAttribute("data-rotid");
+    if (id) openDetail(Number(id));
+  });
   function renderAntrean() {
     var all = state.projects.filter(function (p) { return p.category === "baru" || p.category === "antrean"; });
     var f = state.antreanFilter, q = state.antreanQuery;
