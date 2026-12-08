@@ -586,6 +586,11 @@
     var p = q[Math.floor(Math.random() * q.length)];
     openDetail(p.id);
   });
+  function taskText(p) { return ((p.name || "") + " " + (p.note || "") + " " + (p.requirements || "")).toLowerCase(); }
+  function needWallet(p) { return /connect wallet|walletconnect|connect\/sign|sign wallet|hubungkan wallet|konek wallet|connect \+ sign/.test(taskText(p)); }
+  function needX(p) { return /follow @|repost|posting di x|tugas x|quest x|twitter|x\.com|akun x/.test(taskText(p)); }
+  function needGmail(p) { return /gmail|email|otp|magic link/.test(taskText(p)); }
+  var FILTER_LABELS = { semua: "Semua", urgent: "Urgent", giliranmu: "Giliranmu", thorfinn: "Thorfinn", wallet: "Antrean Wallet", x: "Antrean X", gmail: "Antrean Gmail" };
   function renderAntrean() {
     var all = state.projects.filter(function (p) { return p.category === "baru" || p.category === "antrean"; });
     var f = state.antreanFilter, q = state.antreanQuery;
@@ -593,6 +598,9 @@
       if (f === "giliranmu" && !(p.handler === "user" || p.handler === "campuran")) return false;
       if (f === "thorfinn" && p.handler !== "thorfinn") return false;
       if (f === "urgent") { var n = daysLeft(p.deadline_date); if (n === null || n > 3) return false; }
+      if (f === "wallet" && !needWallet(p)) return false;
+      if (f === "x" && !needX(p)) return false;
+      if (f === "gmail" && !needGmail(p)) return false;
       if (q && (p.name + " " + (p.note || "")).toLowerCase().indexOf(q) < 0) return false;
       return true;
     }).sort(byNewest);
@@ -609,6 +617,11 @@
       }
       html += projectCard(p, { note: true, arrow: true, added: true });
     });
+    var isF = state.antreanFilter && state.antreanFilter !== "semua";
+    $("filter-badge").classList.toggle("hidden", !isF);
+    $("filter-active").classList.toggle("hidden", !isF);
+    if (isF) $("filter-active-name").textContent = FILTER_LABELS[state.antreanFilter] || state.antreanFilter;
+    document.querySelectorAll("#antrean-chips .chip").forEach(function (x) { if (x.getAttribute("data-af")) x.classList.toggle("active", x.getAttribute("data-af") === state.antreanFilter); });
     $("antrean-list").innerHTML = html || emptyState("Antrean kosong — semua sudah beres atau sedang digarap Thorfinn.");
   }
   // Antrean Berlangsung: antrean live saat ini — giliran user yang mendesak/baru masuk
@@ -843,9 +856,12 @@
       if (!c.getAttribute("data-af")) { showView("berlangsung"); return; }
       state.antreanFilter = c.getAttribute("data-af");
       document.querySelectorAll("#antrean-chips .chip").forEach(function (x) { x.classList.toggle("active", x === c); });
+      $("filter-panel").classList.add("hidden");
       renderAntrean();
     });
   });
+  $("filter-btn").addEventListener("click", function () { $("filter-panel").classList.toggle("hidden"); });
+  $("filter-clear").addEventListener("click", function () { state.antreanFilter = "semua"; renderAntrean(); });
   document.querySelectorAll("#garapan-chips .chip").forEach(function (c) {
     c.addEventListener("click", function () {
       state.garapanFilter = c.getAttribute("data-gf");

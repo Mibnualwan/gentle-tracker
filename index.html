@@ -138,13 +138,24 @@
     <!-- ANTREAN -->
     <div id="view-antrean" class="view-panel hidden">
       <div class="view-head"><h2>Antrean</h2><p id="antrean-sub">Project menunggumu</p></div>
-      <div class="toolbar"><input type="search" id="antrean-search" placeholder="&#128269; Cari project"></div>
-      <div class="chips" id="antrean-chips">
-        <button type="button" class="chip active" data-af="semua">Semua</button>
-        <button type="button" class="chip" data-af="urgent">Urgent</button>
-        <button type="button" class="chip" data-af="giliranmu">Giliranmu</button>
-        <button type="button" class="chip" data-af="thorfinn">Thorfinn</button>
-        <button type="button" class="chip chip-live" id="chip-live"><span class="live-dot"></span>Antrean Berlangsung</button>
+      <div class="toolbar filter-toolbar">
+        <input type="search" id="antrean-search" placeholder="&#128269; Cari project">
+        <button type="button" id="filter-btn" aria-label="Filter antrean"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#04222B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.2V19l-3.6-2v-4.8L4 5z"/></svg><span id="filter-badge" class="hidden">1</span></button>
+      </div>
+      <div id="filter-active" class="filter-active hidden"><span>Menampilkan:</span><span class="activechip" id="filter-active-name">Semua</span><button type="button" id="filter-clear" aria-label="Hapus filter">&#10005;</button></div>
+      <div id="filter-panel" class="filter-panel hidden">
+        <h4>Filter Antrean</h4>
+        <p class="muted small">Tiga filter terbawah dideteksi dari kebutuhan tugas tiap project.</p>
+        <div class="chips" id="antrean-chips">
+          <button type="button" class="chip active" data-af="semua">Semua</button>
+          <button type="button" class="chip" data-af="urgent">Urgent</button>
+          <button type="button" class="chip" data-af="giliranmu">Giliranmu</button>
+          <button type="button" class="chip" data-af="thorfinn">Thorfinn</button>
+          <button type="button" class="chip chip-live" id="chip-live"><span class="live-dot"></span>Antrean Berlangsung</button>
+          <button type="button" class="chip chip-need" data-af="wallet">Antrean Wallet</button>
+          <button type="button" class="chip chip-need" data-af="x">Antrean X</button>
+          <button type="button" class="chip chip-need" data-af="gmail">Antrean Gmail</button>
+        </div>
       </div>
       <div id="antrean-list" class="stack"></div>
       <div class="giant-num" id="antrean-giant" aria-hidden="true"></div>

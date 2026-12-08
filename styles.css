@@ -361,3 +361,16 @@ details.card summary{cursor:pointer;font-weight:600}
 /* v38: judul kartu minggu dibatasi 2 baris per item */
 .wk-item{display:block;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px}
 .wk-item:last-child{margin-bottom:0}
+
+/* ===== FILTER ANTREAN v39 — semua chip masuk panel di balik tombol corong gradasi ===== */
+.filter-toolbar{flex-wrap:nowrap}
+#filter-btn{position:relative;width:48px;flex:none;border:none;border-radius:999px;background:var(--aurora);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#filter-badge{position:absolute;top:-5px;right:-5px;background:var(--pink);color:#fff;font-size:.62rem;font-weight:800;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;border:2px solid #040E10}
+.filter-active{display:flex;align-items:center;gap:8px;margin:-4px 0 12px;font-size:.76rem;color:var(--muted)}
+.activechip{background:var(--accent-soft);border:1px solid rgba(95,178,221,.5);color:#BFE3F7;border-radius:999px;padding:4px 11px;font-weight:700;font-size:.74rem}
+#filter-clear{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:50%;width:24px;height:24px;font-size:.68rem;cursor:pointer}
+.filter-panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:13px 14px 4px;margin-bottom:12px;box-shadow:var(--shadow)}
+.filter-panel h4{font-family:var(--font-display);font-weight:400;letter-spacing:.05em;text-transform:uppercase;font-size:.92rem;margin:0 0 3px}
+.filter-panel p{margin:0 0 9px}
+.filter-panel .chips{flex-wrap:wrap;overflow-x:visible}
+.chip-need{border-color:rgba(255,217,122,.5)}
