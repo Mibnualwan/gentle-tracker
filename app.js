@@ -587,9 +587,14 @@
     openDetail(p.id);
   });
   function taskText(p) { return ((p.name || "") + " " + (p.note || "") + " " + (p.requirements || "")).toLowerCase(); }
-  function needWallet(p) { return /connect wallet|walletconnect|connect\/sign|sign wallet|hubungkan wallet|konek wallet|connect \+ sign/.test(taskText(p)); }
-  function needX(p) { return /follow @|repost|posting di x|tugas x|quest x|twitter|x\.com|akun x/.test(taskText(p)); }
-  function needGmail(p) { return /gmail|email|otp|magic link/.test(taskText(p)); }
+  function needTag(p, tag) {
+    var r = (p.requirements || "").toLowerCase(), m = /kebutuhan:([^·]*)/.exec(r);
+    if (m) return m[1].indexOf(tag) >= 0;
+    return null;
+  }
+  function needWallet(p) { var t = needTag(p, "wallet"); return t !== null ? t : /connect wallet|walletconnect|connect\/sign|sign wallet|hubungkan wallet|konek wallet|connect \+ sign/.test(taskText(p)); }
+  function needX(p) { var t = needTag(p, "x"); return t !== null ? t : /follow @|repost|posting di x|tugas x|quest x|twitter|x\.com|akun x/.test(taskText(p)); }
+  function needGmail(p) { var t = needTag(p, "gmail"); return t !== null ? t : /gmail|email|otp|magic link/.test(taskText(p)); }
   var FILTER_LABELS = { semua: "Semua", urgent: "Urgent", giliranmu: "Giliranmu", thorfinn: "Thorfinn", wallet: "Antrean Wallet", x: "Antrean X", gmail: "Antrean Gmail" };
   function renderAntrean() {
     var all = state.projects.filter(function (p) { return p.category === "baru" || p.category === "antrean"; });
