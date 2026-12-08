@@ -61,7 +61,7 @@
     if (ua !== ub) return ua < ub ? 1 : -1;
     return (a.sort_order || 0) - (b.sort_order || 0);
   }
-  function isGarapan(p) { return p.category === "aktif" || p.category === "lama" || p.category === "parkir"; }
+  function isGarapan(p) { return p.category === "aktif" || p.category === "lama" || p.category === "parkir" || p.category === "menunggu"; }
   // Antrean (permintaan user 27 Nov 2026): yang paling baru ditambahkan selalu paling atas
   function byNewest(a, b) {
     var ca = a.created_at || "";
@@ -70,7 +70,7 @@
     return (b.id || 0) - (a.id || 0);
   }
   function isSelesai(p) { return p.category === "selesai"; }
-  function catLabel(c) { return { aktif: "Aktif", baru: "Baru/Antrean", antrean: "Antrean", parkir: "Parkir", selesai: "Selesai", lama: "Lama" }[c] || c; }
+  function catLabel(c) { return { aktif: "Aktif", baru: "Baru/Antrean", antrean: "Antrean", parkir: "Parkir", selesai: "Selesai", lama: "Lama", menunggu: "Menunggu Hasil" }[c] || c; }
   function byDeadline(a, b) {
     var da = a.deadline_date ? daysLeft(a.deadline_date) : null;
     var db = b.deadline_date ? daysLeft(b.deadline_date) : null;
