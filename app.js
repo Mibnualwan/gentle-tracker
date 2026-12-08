@@ -858,14 +858,6 @@
   $("antrean-search").addEventListener("input", function () { state.antreanQuery = this.value.toLowerCase(); renderAntrean(); });
   document.querySelectorAll("#antrean-chips .chip").forEach(function (c) {
     c.addEventListener("click", function () {
-      if (c.id === "chip-menunggu-hasil") {
-        state.garapanFilter = "menunggu";
-        document.querySelectorAll("#garapan-chips .chip").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-gf") === "menunggu"); });
-        $("filter-panel").classList.add("hidden");
-        showView("garapan");
-        renderGarapan();
-        return;
-      }
       if (!c.getAttribute("data-af")) { showView("berlangsung"); return; }
       state.antreanFilter = c.getAttribute("data-af");
       document.querySelectorAll("#antrean-chips .chip").forEach(function (x) { x.classList.toggle("active", x === c); });
