@@ -357,3 +357,7 @@ details.card summary{cursor:pointer;font-weight:600}
 .kal-dot{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--pink)}
 .kal-day.sel .kal-dot{background:#04222B}
 .kal-legend{margin:10px 0 0;text-align:center}
+
+/* v38: judul kartu minggu dibatasi 2 baris per item */
+.wk-item{display:block;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px}
+.wk-item:last-child{margin-bottom:0}

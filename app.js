@@ -442,16 +442,16 @@
     // Deadline terdekat — hitung mundur berjalan
     if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
     cdTarget = null;
-    if (state.offline) {
-      $("cd-name").textContent = "Mode offline";
-      $("cd-timer").textContent = "-- : -- : --";
-      $("cd-sub").textContent = "Menampilkan data terakhir yang tersimpan di perangkat ini.";
-    } else if (upcoming.length) {
+    if (upcoming.length) {
       var near = upcoming[0];
       cdTarget = cdTargetFor(near);
       $("cd-name").textContent = near.title;
-      $("cd-sub").textContent = "Tutup " + fmtDate(near.date) + (near.time_label ? " · " + esc(near.time_label) : "");
+      $("cd-sub").textContent = "Tutup " + fmtDate(near.date) + (near.time_label ? " · " + esc(near.time_label) : "") + (state.offline ? " · data terakhir (offline)" : "");
       cdTick(); cdTimer = setInterval(cdTick, 1000);
+    } else if (state.offline) {
+      $("cd-name").textContent = "Mode offline";
+      $("cd-timer").textContent = "-- : -- : --";
+      $("cd-sub").textContent = "Menampilkan data terakhir yang tersimpan di perangkat ini.";
     } else {
       $("cd-name").textContent = "Tidak ada deadline";
       $("cd-timer").textContent = "AMAN";
@@ -491,8 +491,10 @@
       var cls = n <= 1 ? "wk-amber" : n <= 3 ? "wk-teal" : "wk-blue";
       var items = byDay[ds].slice(0, 3).map(function (m) {
         var t = /(\d{1,2})[:.](\d{2})/.exec(m.time_label || "");
-        return esc((t ? t[1].replace(".", ":") + " " : "") + m.title);
-      }).join("<br>");
+        var short = m.title.split(" — ")[0].split(" – ")[0];
+        if (short.length > 42) short = short.slice(0, 42) + "…";
+        return '<span class="wk-item">' + esc((t ? t[1].replace(".", ":") + " " : "") + short) + "</span>";
+      }).join("");
       return '<div class="week-card ' + cls + '"><div class="week-day">' + HARI_ID[d.getDay()] + " " + d.getDate() + '</div><div class="week-items">' + items + "</div></div>";
     }).join("") || emptyState("Tidak ada deadline dalam 7 hari ke depan.");
     // Notifikasi: deadline terlambat + <=3 hari ke depan
